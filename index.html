@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPHN Exam Platform — Ghana Health Service</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#eef2fb;--white:#fff;--navy:#1a3a6b;--navy2:#2253a0;--navy3:#e8eeff;--gold:#f5a623;--gold2:#fff3d6;--green:#1a7a42;--green2:#e8f7ef;--red:#c0392b;--red2:#fdf0ee;--border:#c5d3ee;--text:#1c2a45;--muted:#5a6e96;--light:#e3eafc;--shadow:0 4px 24px rgba(26,58,107,.10)}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;user-select:none;-webkit-user-select:none;overflow-x:hidden}
+#wm{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:9999;display:flex;align-items:center;justify-content:center;transform:rotate(-38deg);opacity:0;transition:.3s}
+#wm.on{opacity:1}
+#wm-txt{font-family:'Merriweather',serif;font-size:clamp(18px,4vw,44px);font-weight:700;color:rgba(26,58,107,.09);white-space:nowrap;letter-spacing:.08em;text-transform:uppercase;text-align:center;line-height:1.6}
+#tab-warn{display:none;position:fixed;top:0;left:0;right:0;z-index:8000;background:#c0392b;color:#fff;text-align:center;padding:.5rem 1rem;font-weight:700;font-size:.85rem}
+.scr{display:none;min-height:100vh}.scr.on{display:flex}
+/* HOME */
+#home{background:linear-gradient(150deg,#0e2247 0%,#1a3a6b 40%,#2253a0 75%,#3672cc 100%);align-items:center;justify-content:center;padding:2rem;flex-direction:column;gap:1.5rem}
+.home-logo{text-align:center}
+.home-logo .badge{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.9);font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:.35rem 1.2rem;border-radius:20px;margin-bottom:.85rem}
+.home-logo h1{font-family:'Merriweather',serif;font-size:clamp(1.4rem,4vw,2.2rem);color:white;font-weight:700;margin-bottom:.4rem}
+.home-logo p{font-size:.9rem;color:rgba(255,255,255,.65)}
+.paper-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;width:100%;max-width:860px}
+.paper-card{background:var(--white);border-radius:16px;padding:1.5rem;cursor:pointer;transition:.2s;border:3px solid transparent;box-shadow:0 8px 32px rgba(10,20,60,.3)}
+.paper-card:hover{transform:translateY(-4px);box-shadow:0 16px 48px rgba(10,20,60,.4)}
+.paper-card.sel{border-color:var(--gold)}
+.paper-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:.85rem}
+.paper-icon.dc{background:#e8f7ef}
+.paper-icon.phn{background:#e3eafc}
+.paper-icon.gp{background:#fff3d6}
+.paper-card h3{font-family:'Merriweather',serif;font-size:1rem;color:var(--navy);margin-bottom:.3rem;font-weight:700}
+.paper-card p{font-size:.78rem;color:var(--muted);line-height:1.5}
+.paper-tag{display:inline-block;font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:10px;margin-top:.6rem}
+.tag-dc{background:var(--green2);color:var(--green)}
+.tag-phn{background:var(--light);color:var(--navy2)}
+.tag-gp{background:var(--gold2);color:#7a4f00}
+.mode-row{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;width:100%;max-width:520px}
+.mode-btn{flex:1;min-width:180px;padding:1.1rem;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:14px;color:white;cursor:pointer;transition:.2s;text-align:center}
+.mode-btn:hover,.mode-btn.sel{background:rgba(255,255,255,.2);border-color:var(--gold)}
+.mode-btn .mico{font-size:1.6rem;margin-bottom:.4rem}
+.mode-btn .mlbl{font-family:'Merriweather',serif;font-size:1rem;font-weight:700;display:block;margin-bottom:.2rem}
+.mode-btn .mdesc{font-size:.75rem;color:rgba(255,255,255,.65)}
+.btn-continue{padding:.85rem 2.5rem;background:var(--gold);color:var(--navy);border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;transition:.2s;opacity:.5;pointer-events:none}
+.btn-continue.ready{opacity:1;pointer-events:all}
+.btn-continue.ready:hover{background:#e09a1a;transform:translateY(-1px)}
+/* LOGIN */
+#login-scr{background:linear-gradient(150deg,#0e2247,#1a3a6b,#2253a0);align-items:center;justify-content:center;padding:2rem;flex-direction:column}
+.lcard{background:var(--white);border-radius:18px;padding:2.5rem 2rem;width:100%;max-width:420px;box-shadow:0 30px 70px rgba(10,20,60,.4)}
+.lcard-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1.5rem}
+.lcard-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.lcard-title h2{font-family:'Merriweather',serif;font-size:1.2rem;color:var(--navy);margin-bottom:.15rem}
+.lcard-title p{font-size:.75rem;color:var(--muted)}
+.fg{margin-bottom:.9rem}
+.fg label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--navy);margin-bottom:.32rem}
+.fg input{width:100%;padding:.68rem 1rem;border:2px solid var(--border);border-radius:10px;font-family:'Nunito',sans-serif;font-size:.93rem;background:var(--bg);color:var(--text);outline:none;transition:border-color .2s}
+.fg input:focus{border-color:var(--navy2);background:var(--white)}
+.btn-go{width:100%;padding:.8rem;background:linear-gradient(135deg,var(--navy),var(--navy2));color:white;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:.2s;margin-top:.2rem}
+.btn-go:hover{opacity:.9;transform:translateY(-1px)}
+.lmeta{display:flex;gap:.6rem;margin-top:1.2rem;padding-top:1rem;border-top:2px solid var(--border)}
+.lmv{flex:1;text-align:center}
+.lmv .v{font-family:'Merriweather',serif;font-size:1.4rem;font-weight:700;color:var(--navy)}
+.lmv .l{font-size:.6rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-top:2px}
+/* QUIZ */
+#qs{flex-direction:column;background:var(--bg)}
+.qhdr{background:var(--white);border-bottom:2px solid var(--border);padding:.7rem 1.4rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(26,58,107,.07)}
+.qbrand .b1{font-size:.6rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);display:block}
+.qbrand .b2{font-family:'Merriweather',serif;font-size:.85rem;color:var(--navy);font-weight:700}
+.qctrl{display:flex;align-items:center;gap:.8rem}
+.stag{font-size:.72rem;background:var(--light);color:var(--navy2);padding:.25rem .75rem;border-radius:20px;font-weight:700;white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.tbox{background:var(--navy);color:white;padding:.35rem .85rem;border-radius:10px;font-family:'Merriweather',serif;font-size:1.05rem;font-weight:700;min-width:76px;text-align:center}
+.tbox.red{background:var(--red);animation:pu 1s infinite}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.6}}
+.pbwrap{height:5px;background:var(--border)}.pbfill{height:100%;background:linear-gradient(90deg,var(--navy2),var(--gold));transition:width .3s}
+.drow{display:flex;flex-wrap:wrap;gap:4px;max-width:860px;margin:0 auto;padding:.7rem 1.4rem .3rem}
+.dot{width:20px;height:20px;border-radius:50%;background:var(--border);cursor:pointer;border:none;transition:.15s;font-size:.52rem;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.dot.done{background:var(--navy2);color:white}.dot.cur{background:var(--gold);color:var(--navy);box-shadow:0 0 0 3px rgba(245,166,35,.28)}
+.qa{flex:1;max-width:860px;margin:0 auto;padding:1.4rem 1.4rem 3rem;width:100%}
+.qnum{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+.qsec{display:inline-block;background:var(--light);color:var(--navy2);font-size:.63rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 11px;border-radius:20px;margin-bottom:.7rem}
+.qtxt{font-family:'Merriweather',serif;font-size:1rem;line-height:1.8;color:var(--navy);margin-bottom:1.4rem}
+.olist{list-style:none;display:flex;flex-direction:column;gap:.55rem}
+.obtn{width:100%;display:flex;align-items:center;gap:.8rem;padding:.78rem 1rem;background:var(--white);border:2px solid var(--border);border-radius:12px;cursor:pointer;text-align:left;font-family:'Nunito',sans-serif;font-size:.91rem;color:var(--text);transition:.15s;font-weight:600;line-height:1.45}
+.obtn:hover:not(:disabled){border-color:var(--navy2);background:#f2f6ff;transform:translateX(3px)}
+.obtn.sel{border-color:var(--navy2);background:var(--light)}.obtn.sel .ol{background:var(--navy2);color:white}
+.ol{flex-shrink:0;width:27px;height:27px;border-radius:50%;background:var(--border);color:var(--muted);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;transition:.15s}
+.navr{display:flex;align-items:center;justify-content:space-between;margin-top:1.5rem;gap:.6rem;flex-wrap:wrap}
+.bnav{padding:.6rem 1.4rem;border-radius:10px;font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:800;cursor:pointer;transition:.15s}
+.bnav.out{background:white;color:var(--navy);border:2px solid var(--navy)}.bnav.out:hover{background:var(--navy);color:white}
+.bnav.fill{background:var(--navy);color:white;border:2px solid var(--navy)}.bnav.fill:hover{background:var(--navy2)}
+.bnav:disabled{opacity:.3;cursor:default}
+.bsub{padding:.6rem 1.6rem;background:linear-gradient(135deg,#c96800,var(--gold));color:white;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(245,166,35,.3);transition:.2s}
+.bsub:hover{transform:translateY(-2px)}
+/* MODAL */
+.cov{display:none;position:fixed;inset:0;background:rgba(26,58,107,.5);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(3px)}.cov.on{display:flex}
+.cbox{background:white;border-radius:16px;padding:2.1rem;max-width:360px;width:90%;text-align:center;border-top:5px solid var(--gold)}
+.cbox h3{font-family:'Merriweather',serif;font-size:1.08rem;color:var(--navy);margin-bottom:.55rem}
+.cbox p{font-size:.84rem;color:var(--muted);margin-bottom:1.2rem}
+.cbtns{display:flex;gap:.7rem;justify-content:center}
+.cb{padding:.55rem 1.25rem;border-radius:10px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.84rem;cursor:pointer;border:2px solid var(--navy)}
+.cb.cn{background:white;color:var(--navy)}.cb.cn:hover{background:var(--navy);color:white}
+.cb.cf{background:var(--navy);color:white}.cb.cf:hover{background:var(--navy2)}
+/* RESULTS */
+#rs{flex-direction:column;background:var(--bg);padding-bottom:3rem}
+.res-hero{background:linear-gradient(150deg,#0e2247,#1a3a6b,#2253a0);padding:2.5rem 1.5rem;text-align:center}
+.vbadge{display:inline-block;padding:.45rem 2.2rem;border-radius:30px;font-family:'Merriweather',serif;font-size:1.3rem;font-weight:700;margin-bottom:1rem}
+.vbadge.pass{background:linear-gradient(135deg,#1a7a42,#27ae6e);color:white}
+.vbadge.fail{background:linear-gradient(135deg,var(--red),#e74c3c);color:white}
+.sdis{font-family:'Merriweather',serif;font-size:4rem;font-weight:700;color:white;line-height:1}
+.slbl{font-size:.75rem;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.5rem}
+.srn{font-size:.8rem;color:rgba(255,255,255,.7);font-style:italic;margin-bottom:1.2rem}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;max-width:400px;margin:0 auto}
+.sc{background:rgba(255,255,255,.12);border-radius:12px;padding:.8rem .5rem;text-align:center}
+.sc .v{font-family:'Merriweather',serif;font-size:1.4rem;font-weight:700;color:white}
+.sc .l{font-size:.62rem;text-transform:uppercase;letter-spacing:.09em;color:rgba(255,255,255,.6);margin-top:2px}
+.send-status{font-size:.78rem;margin-top:1rem;padding:.4rem .9rem;border-radius:8px;font-weight:700;display:inline-block}
+.send-status.pending{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7)}
+.send-status.ok{background:rgba(39,174,110,.2);color:#7fffc4}
+.send-status.err{background:rgba(192,57,43,.2);color:#ffaaaa}
+.btn-new-exam{margin-top:1.2rem;padding:.6rem 1.8rem;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4);color:white;border-radius:10px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.88rem;cursor:pointer;transition:.2s}
+.btn-new-exam:hover{background:rgba(255,255,255,.25)}
+/* REVIEW */
+.review-wrap{max-width:820px;margin:0 auto;padding:1.8rem 1.4rem}
+.review-title{font-family:'Merriweather',serif;font-size:1.1rem;color:var(--navy);margin-bottom:1.2rem;font-weight:700}
+.rq-card{background:var(--white);border-radius:14px;padding:1.2rem 1.3rem;margin-bottom:1rem;border-left:5px solid var(--border);box-shadow:var(--shadow)}
+.rq-card.correct{border-left-color:var(--green)}.rq-card.wrong{border-left-color:var(--red)}.rq-card.skipped{border-left-color:var(--gold)}
+.rq-meta{display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem;flex-wrap:wrap}
+.rq-num{font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.rq-sec{font-size:.63rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;background:var(--light);color:var(--navy2);padding:2px 9px;border-radius:12px}
+.rq-badge{font-size:.65rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 9px;border-radius:12px}
+.rq-badge.correct{background:var(--green2);color:var(--green)}.rq-badge.wrong{background:var(--red2);color:var(--red)}.rq-badge.skipped{background:var(--gold2);color:#7a4f00}
+.rq-q{font-family:'Merriweather',serif;font-size:.93rem;line-height:1.7;color:var(--navy);margin-bottom:.9rem}
+.rq-opts{display:flex;flex-direction:column;gap:.4rem;margin-bottom:.85rem}
+.rq-opt{display:flex;align-items:center;gap:.6rem;padding:.45rem .75rem;border-radius:8px;font-size:.85rem;font-weight:600;color:var(--text)}
+.rq-opt.correct-ans{background:var(--green2);color:var(--green)}.rq-opt.wrong-ans{background:var(--red2);color:var(--red)}
+.rq-opt .rl{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.72rem;flex-shrink:0;background:var(--border);color:var(--muted)}
+.rq-opt.correct-ans .rl{background:var(--green);color:white}.rq-opt.wrong-ans .rl{background:var(--red);color:white}
+.rq-expl{background:var(--navy3);border-radius:8px;padding:.65rem .85rem;font-size:.83rem;color:var(--navy);line-height:1.6}
+.rq-expl strong{font-weight:800}
+/* ADMIN */
+#admin-login{background:linear-gradient(150deg,#0e2247,#1a3a6b);align-items:center;justify-content:center;padding:2rem;flex-direction:column}
+#admin-panel{flex-direction:column;background:var(--bg)}
+.apanel-hdr{background:var(--navy);color:white;padding:.9rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.apanel-hdr h2{font-family:'Merriweather',serif;font-size:1rem;font-weight:700}
+.hbtns{display:flex;gap:.6rem;flex-wrap:wrap}
+.ah-btn{padding:.38rem .9rem;border-radius:8px;font-family:'Nunito',sans-serif;font-size:.8rem;font-weight:800;cursor:pointer;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:white;transition:.15s}
+.ah-btn:hover{background:rgba(255,255,255,.15)}
+.ah-btn.active{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.apanel-body{max-width:900px;margin:0 auto;padding:1.5rem 1.4rem;width:100%}
+.panel-tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.ptab{padding:.5rem 1.1rem;border-radius:20px;font-size:.8rem;font-weight:800;cursor:pointer;border:2px solid var(--border);background:white;color:var(--muted);transition:.15s}
+.ptab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.add-form{background:var(--white);border-radius:14px;padding:1.5rem;box-shadow:var(--shadow)}
+.add-form h3{font-family:'Merriweather',serif;font-size:1rem;color:var(--navy);margin-bottom:1.1rem}
+.afield{margin-bottom:.9rem}
+.afield label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--navy);margin-bottom:.3rem}
+.afield input,.afield textarea,.afield select{width:100%;padding:.62rem .9rem;border:2px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:.88rem;background:var(--bg);color:var(--text);outline:none;transition:border-color .2s;resize:vertical}
+.afield input:focus,.afield textarea:focus,.afield select:focus{border-color:var(--navy2);background:white}
+.afield textarea{min-height:72px}
+.opts-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;margin-bottom:.9rem}
+.opt-input-wrap{position:relative}
+.opt-label{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);font-weight:800;font-size:.8rem;color:var(--muted);pointer-events:none}
+.opt-input{padding-left:1.9rem!important}
+.correct-sel{display:flex;gap:.5rem;flex-wrap:wrap}
+.cs-btn{padding:.4rem .9rem;border-radius:8px;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:800;cursor:pointer;border:2px solid var(--border);background:white;color:var(--muted);transition:.15s}
+.cs-btn.active{background:var(--green);border-color:var(--green);color:white}
+.btn-add-q{padding:.68rem 1.5rem;background:var(--navy);color:white;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:800;cursor:pointer;transition:.2s}
+.btn-add-q:hover{background:var(--navy2)}
+.add-success{display:none;background:var(--green2);color:var(--green);font-size:.82rem;font-weight:700;padding:.5rem .8rem;border-radius:8px;margin-top:.7rem}
+.qlist-wrap{display:flex;flex-direction:column;gap:.7rem}
+.ql-card{background:var(--white);border-radius:12px;padding:1rem 1.1rem;box-shadow:var(--shadow);display:flex;align-items:flex-start;gap:.8rem}
+.ql-num{flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--light);color:var(--navy2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.75rem;margin-top:2px}
+.ql-body{flex:1;min-width:0}
+.ql-sec{font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
+.ql-q{font-size:.88rem;color:var(--navy);font-weight:600;line-height:1.5;margin-bottom:.4rem}
+.ql-opts{display:flex;gap:.4rem;flex-wrap:wrap}
+.ql-opt{font-size:.75rem;padding:2px 8px;border-radius:6px;background:var(--bg);color:var(--muted);font-weight:600}
+.ql-opt.correct{background:var(--green2);color:var(--green)}
+.ql-del{padding:.3rem .65rem;background:var(--red2);color:var(--red);border:none;border-radius:7px;font-family:'Nunito',sans-serif;font-size:.75rem;font-weight:800;cursor:pointer}
+.ql-del:hover{background:var(--red);color:white}
+.filter-bar{display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.filter-bar select,.filter-bar input{padding:.45rem .8rem;border:2px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:.82rem;background:white;color:var(--text);outline:none}
+.filter-bar input{flex:1;min-width:160px}
+.bank-count{font-size:.78rem;color:var(--muted);font-weight:700;padding:.4rem .8rem;background:var(--light);border-radius:8px;white-space:nowrap}
+.empty-state{text-align:center;padding:3rem;color:var(--muted);font-size:.9rem}
+.aerr{display:none;background:var(--red2);color:var(--red);font-size:.8rem;font-weight:700;padding:.5rem .8rem;border-radius:8px;margin-bottom:.8rem;text-align:center}
+.admin-link{color:rgba(255,255,255,.45);font-size:.72rem;cursor:pointer;text-decoration:underline;margin-top:.5rem}
+.admin-link:hover{color:rgba(255,255,255,.8)}
+</style>
+</head>
+<body>
+<div id="wm"><div id="wm-txt"></div></div>
+<div id="tab-warn"></div>
+<div class="cov" id="cmod">
+  <div class="cbox">
+    <h3>Submit Examination?</h3>
+    <p id="cmsg"></p>
+    <div class="cbtns">
+      <button class="cb cn" onclick="closeC()">Go Back</button>
+      <button class="cb cf" onclick="doSubmit()">Submit Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="scr on">
+  <div class="home-logo">
+    <div class="badge">Ghana Health Service · RPHN</div>
+    <h1>Examination Platform</h1>
+    <p>Select your paper and mode to begin</p>
+  </div>
+  <div class="paper-grid">
+    <div class="paper-card" onclick="selectPaper('dc',this)">
+      <div class="paper-icon dc">🦠</div>
+      <h3>Disease Control &amp; Regenerative Health</h3>
+      <p>Immunization, communicable diseases, occupational health, nutrition, community health</p>
+      <span class="paper-tag tag-dc" id="dc-count">Loading...</span>
+    </div>
+    <div class="paper-card" onclick="selectPaper('phn',this)">
+      <div class="paper-icon phn">🏥</div>
+      <h3>Public Health Nursing &amp; Family Health</h3>
+      <p>Family planning, maternal health, IMCI, administration, management</p>
+      <span class="paper-tag tag-phn" id="phn-count">Loading...</span>
+    </div>
+    <div class="paper-card" onclick="selectPaper('gp',this)">
+      <div class="paper-icon gp">📋</div>
+      <h3>General Paper (RPHN)</h3>
+      <p>Medical nursing, surgical nursing, mental health, ethics, nursing procedures</p>
+      <span class="paper-tag tag-gp" id="gp-count">Loading...</span>
+    </div>
+  </div>
+  <div class="mode-row">
+    <div class="mode-btn" onclick="selectMode('exam',this)">
+      <div class="mico">📝</div>
+      <span class="mlbl">Exam Mode</span>
+      <span class="mdesc">180 questions · 120 minutes</span>
+    </div>
+    <div class="mode-btn" onclick="selectMode('practice',this)">
+      <div class="mico">📅</div>
+      <span class="mlbl">Daily Practice</span>
+      <span class="mdesc">20 questions · 20 minutes · rotates daily</span>
+    </div>
+  </div>
+  <button class="btn-continue" id="btn-continue" onclick="goToLogin()">Continue →</button>
+  <span class="admin-link" onclick="showAdminLogin()">Instructor Admin Panel</span>
+</div>
+
+<!-- LOGIN -->
+<div id="login-scr" class="scr">
+  <div class="lcard">
+    <div class="lcard-header">
+      <div class="lcard-icon" id="lcard-icon" style="background:#e8f7ef">🦠</div>
+      <div class="lcard-title">
+        <h2 id="lcard-title">Disease Control &amp; Regenerative Health</h2>
+        <p id="lcard-sub">Exam Mode · 100 Questions · 60 Minutes</p>
+      </div>
+    </div>
+    <div class="fg"><label>Full Name</label><input type="text" id="sname" placeholder="e.g. Kwame Mensah" autocomplete="off"/></div>
+    <div class="fg"><label>Index Number / ID</label><input type="text" id="sid" placeholder="e.g. GHS-2024-001" autocomplete="off"/></div>
+    <button class="btn-go" onclick="startExam()">Begin →</button>
+    <div class="lmeta">
+      <div class="lmv"><div class="v" id="meta-q">100</div><div class="l">Questions</div></div>
+      <div class="lmv"><div class="v" id="meta-t">60</div><div class="l">Minutes</div></div>
+      <div class="lmv"><div class="v">51%</div><div class="l">Pass Mark</div></div>
+    </div>
+  </div>
+  <span style="color:rgba(255,255,255,.45);font-size:.72rem;cursor:pointer;margin-top:1rem;text-decoration:underline" onclick="showScreen('home')">← Back</span>
+</div>
+
+<!-- QUIZ -->
+<div id="qs" class="scr">
+  <div class="qhdr">
+    <div class="qbrand">
+      <span class="b1" id="qhdr-paper">RPHN</span>
+      <span class="b2" id="qhdr-mode">Exam Mode</span>
+    </div>
+    <div class="qctrl">
+      <span class="stag" id="hname"></span>
+      <div class="tbox" id="tmr">60:00</div>
+    </div>
+  </div>
+  <div class="pbwrap"><div class="pbfill" id="pbf" style="width:1%"></div></div>
+  <div class="drow" id="drow"></div>
+  <div class="qa">
+    <div class="qnum" id="qnum">Question 1</div>
+    <div class="qsec" id="qsec"></div>
+    <div class="qtxt" id="qtxt"></div>
+    <ul class="olist" id="olist"></ul>
+    <div class="navr">
+      <button class="bnav out" id="bprev" onclick="nav(-1)">← Prev</button>
+      <button class="bsub" onclick="confirmSub()">Submit</button>
+      <button class="bnav fill" id="bnext" onclick="nav(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="rs" class="scr">
+  <div class="res-hero">
+    <div class="vbadge" id="vbadge">PASS</div>
+    <div class="sdis" id="sdis">--</div>
+    <div class="slbl" id="slbl">out of 100</div>
+    <div class="srn" id="srn"></div>
+    <div class="sgrid">
+      <div class="sc"><div class="v" id="sc-c">-</div><div class="l">Correct</div></div>
+      <div class="sc"><div class="v" id="sc-w">-</div><div class="l">Wrong</div></div>
+      <div class="sc"><div class="v" id="sc-s">-</div><div class="l">Skipped</div></div>
+    </div>
+    <div class="send-status pending" id="send-status">Sending to instructor...</div>
+    <button class="btn-new-exam" onclick="showScreen('home')">Take Another Exam</button>
+  </div>
+  <div class="review-wrap">
+    <div class="review-title">📖 Review — Learn from your answers</div>
+    <div id="review-list"></div>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="admin-login" class="scr">
+  <div class="lcard">
+    <h2 style="font-family:'Merriweather',serif;font-size:1.2rem;color:var(--navy);margin-bottom:.4rem;text-align:center">Instructor Login</h2>
+    <p style="font-size:.8rem;color:var(--muted);text-align:center;margin-bottom:1.4rem">Admin access only</p>
+    <div class="aerr" id="aerr">Incorrect password.</div>
+    <div class="fg"><label>Password</label><input type="password" id="apwd" placeholder="Enter password" onkeydown="if(event.key==='Enter')checkAdmin()"/></div>
+    <button class="btn-go" onclick="checkAdmin()">Enter Admin Panel</button>
+    <br><br>
+    <center><span style="font-size:.75rem;color:var(--muted);cursor:pointer;text-decoration:underline" onclick="showScreen('home')">← Back</span></center>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin-panel" class="scr">
+  <div class="apanel-hdr">
+    <h2>Admin Panel — Question Bank Manager</h2>
+    <div class="hbtns">
+      <button class="ah-btn active" id="abtn-dc" onclick="setAdminPaper('dc')">Disease Control</button>
+      <button class="ah-btn" id="abtn-phn" onclick="setAdminPaper('phn')">Public Health Nursing</button>
+      <button class="ah-btn" id="abtn-gp" onclick="setAdminPaper('gp')">General Paper</button>
+      <button class="ah-btn" onclick="exportQ()">Export JSON</button>
+      <button class="ah-btn" onclick="showScreen('home')">Exit</button>
+    </div>
+  </div>
+  <div class="apanel-body">
+    <div class="panel-tabs">
+      <button class="ptab active" id="tab-btn-add" onclick="switchTab('add')">Add Question</button>
+      <button class="ptab" id="tab-btn-list" onclick="switchTab('list')">Question Bank (<span id="bank-count-tab">0</span>)</button>
+    </div>
+    <div id="tab-add">
+      <div class="add-form">
+        <h3>Add New Question</h3>
+        <div class="afield"><label>Section / Topic</label>
+          <input type="text" id="af-sec" placeholder="e.g. Immunization, Maternal Health, Ethics..."/>
+        </div>
+        <div class="afield"><label>Question</label><textarea id="af-q" placeholder="Type the full question here..."></textarea></div>
+        <div class="afield">
+          <label>Options (A, B, C)</label>
+          <div class="opts-grid">
+            <div class="opt-input-wrap"><span class="opt-label">A</span><input class="opt-input" type="text" id="af-a" placeholder="Option A"/></div>
+            <div class="opt-input-wrap"><span class="opt-label">B</span><input class="opt-input" type="text" id="af-b" placeholder="Option B"/></div>
+            <div class="opt-input-wrap"><span class="opt-label">C</span><input class="opt-input" type="text" id="af-c" placeholder="Option C"/></div>
+          </div>
+        </div>
+        <div class="afield"><label>Correct Answer</label>
+          <div class="correct-sel">
+            <button class="cs-btn" onclick="setCorrect(0,this)">A</button>
+            <button class="cs-btn" onclick="setCorrect(1,this)">B</button>
+            <button class="cs-btn" onclick="setCorrect(2,this)">C</button>
+          </div>
+        </div>
+        <div class="afield"><label>Explanation (shown after submission)</label><textarea id="af-expl" placeholder="Explain why the correct answer is right..."></textarea></div>
+        <button class="btn-add-q" onclick="addQuestion()">Add to Bank</button>
+        <div class="add-success" id="add-success">Question added successfully!</div>
+      </div>
+    </div>
+    <div id="tab-list" style="display:none">
+      <div class="filter-bar">
+        <input type="text" id="filter-search" placeholder="Search questions..." oninput="renderList()"/>
+        <span class="bank-count" id="bank-count-bar">0 questions</span>
+      </div>
+      <div class="qlist-wrap" id="qlist-wrap"></div>
+    </div>
+  </div>
+</div>
+
+<script src="questions_dc.js"></script>
+<script src="questions_phn.js"></script>
+<script>
+// ── VERIFY SCRIPT LOADING ──
+window.addEventListener('load', function(){
+  setTimeout(function(){
+    if(typeof window.BANK_DC === 'undefined'){
+      console.error('ERROR: questions_dc.js failed to load!');
+      alert('ERROR: Disease Control questions failed to load.\n\nPlease ensure questions_dc.js is in the same folder as index.html');
+    }
+    if(typeof window.BANK_PHN === 'undefined'){
+      console.error('ERROR: questions_phn.js failed to load!');
+      alert('ERROR: Public Health Nursing questions failed to load.\n\nPlease ensure questions_phn.js is in the same folder as index.html');
+    }
+    
+    // Log successful loading
+    if(typeof window.BANK_DC !== 'undefined' && typeof window.BANK_PHN !== 'undefined'){
+      console.log('✓ All question banks loaded successfully');
+      console.log('  - Disease Control:', window.BANK_DC.length, 'questions');
+      console.log('  - Public Health Nursing:', window.BANK_PHN.length, 'questions');
+    }
+  }, 500);
+});
+
+// ── GENERAL PAPER BANK ──
+window.BANK_GP = [
+  {s:"Medical Nursing",q:"A 54-year-old man with type 2 diabetes has fasting blood glucose of 280 mg/dL. Which nursing intervention is the priority?",o:["Encourage fluid restriction","Administer prescribed insulin","Provide a high-carbohydrate snack"],a:1,e:"High blood glucose requires insulin as the priority. Fluid restriction and high-carb snacks would worsen hyperglycaemia."},
+  {s:"Medical Nursing",q:"A 62-year-old client with hypertension presents with headache and blurred vision. BP is 190/110 mmHg. What is the nurse's first action?",o:["Administer the PRN antihypertensive drug","Place the client in a supine position","Restrict oral fluids"],a:0,e:"A BP of 190/110 mmHg with symptoms is hypertensive urgency. Administering the prescribed antihypertensive immediately is the priority."},
+  {s:"Medical Nursing",q:"A 68-year-old with CHF reports difficulty breathing when lying flat and swollen ankles. Which finding should the nurse report immediately?",o:["Bilateral crackles in lungs","Weight gain of 1 kg in 2 days","Pitting edema in ankles"],a:0,e:"Bilateral crackles indicate pulmonary oedema — fluid in the lungs — which is a life-threatening emergency in CHF."},
+  {s:"Medical Nursing",q:"A client with COPD is receiving 2L oxygen via nasal cannula. The nurse notes increasing drowsiness and a respiratory rate of 8 breaths/min. What is the immediate action?",o:["Increase oxygen to 6L/min","Administer prescribed bronchodilator","Notify the provider immediately"],a:2,e:"Drowsiness and low respiratory rate in COPD suggests CO2 retention. High-flow oxygen worsens this. Notify the provider immediately."},
+  {s:"Medical Nursing",q:"A 55-year-old male arrives with chest pain radiating to the left arm, diaphoresis, and nausea. What is the nurse's first intervention?",o:["Obtain an ECG","Administer sublingual nitroglycerin","Place the client on oxygen"],a:2,e:"Oxygenation is the first priority in suspected MI to maintain myocardial perfusion."},
+  {s:"Medical Nursing",q:"A 70-year-old client presents with slurred speech and right-sided weakness. What is the priority nursing action?",o:["Check blood pressure","Assess swallowing ability","Administer aspirin"],a:1,e:"Assessing swallowing prevents aspiration pneumonia in stroke. Never give aspirin until haemorrhagic stroke is ruled out."},
+  {s:"Medical Nursing",q:"A client with iron-deficiency anemia reports fatigue and shortness of breath (Hb 8.5 g/dL). Which dietary teaching is most appropriate?",o:["Increase intake of milk and cheese","Eat more red meat and leafy green vegetables","Avoid vitamin C-rich foods"],a:1,e:"Red meat and leafy greens are rich in haem and non-haem iron respectively to treat iron-deficiency anaemia."},
+  {s:"Medical Nursing",q:"A client with CKD has serum potassium of 6.8 mEq/L. Which intervention is the priority?",o:["Monitor urine output","Place the client on a cardiac monitor","Encourage increased oral fluids"],a:1,e:"Hyperkalaemia of 6.8 mEq/L is a cardiac emergency. Continuous cardiac monitoring is the immediate priority."},
+  {s:"Medical Nursing",q:"A client with cirrhosis presents with ascites and confusion. Labs show elevated ammonia. Which intervention should the nurse anticipate?",o:["Administer lactulose","Provide a high-protein diet","Encourage salt intake"],a:0,e:"Lactulose reduces ammonia absorption from the gut and is the treatment for hepatic encephalopathy."},
+  {s:"Medical Nursing",q:"A client with epilepsy has a tonic-clonic seizure. What is the nurse's priority action?",o:["Restrain the patient","Insert an oral airway","Protect the client from injury"],a:2,e:"Safety is the priority — pad rails, clear the area, protect the head. Restraining causes fractures."},
+  {s:"Medical Nursing",q:"A patient with peptic ulcer disease vomits bright red blood. What is the priority action?",o:["Place the patient supine","Establish IV access","Administer omeprazole orally"],a:1,e:"IV access is the priority to allow fluid resuscitation and blood transfusion if needed in haematemesis."},
+  {s:"Medical Nursing",q:"A client with asthma has a peak flow reading of 60% of personal best. What should the nurse do?",o:["Encourage deep breathing exercises","Administer prescribed bronchodilator","Restrict physical activity only"],a:1,e:"60% of personal best indicates acute exacerbation requiring immediate bronchodilator therapy."},
+  {s:"Medical Nursing",q:"A patient post-MI is prescribed aspirin, metoprolol, and atorvastatin. Which statement indicates understanding?",o:["I will stop the aspirin if I get a headache","I should take my pulse before taking metoprolol","I can stop the atorvastatin once my cholesterol normalizes"],a:1,e:"Beta-blockers like metoprolol can cause bradycardia. Pulse should be checked before each dose."},
+  {s:"Medical Nursing",q:"A client with TB is prescribed rifampicin. Which side effect should the nurse educate about?",o:["Red-orange discoloration of urine","Tinnitus and hearing loss","Peripheral neuropathy"],a:0,e:"Rifampicin causes harmless red-orange discoloration of urine, sweat, tears, and saliva. Patients should be warned."},
+  {s:"Medical Nursing",q:"A patient with pneumonia has O2 saturation of 88% on room air. What is the first action?",o:["Start oxygen therapy","Obtain arterial blood gas","Encourage incentive spirometry"],a:0,e:"SpO2 below 90% requires immediate oxygen therapy. ABG can be obtained after stabilization."},
+  {s:"Medical Nursing",q:"A client develops sudden sharp chest pain and dyspnoea 3 days post-fracture. What should the nurse suspect?",o:["Myocardial infarction","Fat embolism","Pneumothorax"],a:1,e:"Fat embolism occurs 24-72 hours post-fracture and presents with respiratory distress, chest pain, and petechiae."},
+  {s:"Medical Nursing",q:"A patient receiving heparin infusion has aPTT of 100 seconds (control 30 seconds). What should the nurse do?",o:["Continue the infusion at the same rate","Stop the infusion and notify the provider","Increase the infusion rate"],a:1,e:"Therapeutic aPTT is 1.5-2.5 times control (45-75 sec). 100 sec indicates over-anticoagulation — stop infusion."},
+  {s:"Medical Nursing",q:"A client with Grave's disease develops tremor, fever, tachycardia, and confusion. What should the nurse suspect?",o:["Hyperglycemia","Thyroid storm","Myxedema coma"],a:1,e:"Thyroid storm is a life-threatening complication of hyperthyroidism with fever, tachycardia, and altered mental status."},
+  {s:"Medical Nursing",q:"A patient on warfarin has INR of 5.5. Which food should be limited?",o:["Oranges and tomatoes","Spinach and kale","Bananas and potatoes"],a:1,e:"High INR indicates over-anticoagulation. Spinach and kale are high in vitamin K which reverses warfarin effect."},
+  {s:"Medical Nursing",q:"A client with acute pancreatitis reports severe abdominal pain radiating to the back. Which position provides relief?",o:["Supine with legs extended","Sitting up and leaning forward","Right lateral position"],a:1,e:"Sitting up and leaning forward reduces pressure on the inflamed pancreas and provides pain relief."},
+  {s:"Surgical Nursing",q:"A client scheduled for thyroidectomy states she had breakfast by mistake 2 hours ago. What should the nurse do first?",o:["Notify the surgeon immediately","Instruct the client to drink water only","Proceed with pre-op checklists"],a:0,e:"NPO status is critical for anaesthesia safety. Eating increases aspiration risk. The surgeon and anaesthetist must be notified immediately."},
+  {s:"Surgical Nursing",q:"A nurse notices a client under general anaesthesia develops tachycardia, muscle rigidity, and rising temperature. What complication is suspected?",o:["Sepsis","Malignant hyperthermia","Hypovolemic shock"],a:1,e:"Malignant hyperthermia is a life-threatening reaction to volatile anaesthetics presenting with hyperthermia, rigidity, and tachycardia. Dantrolene is the antidote."},
+  {s:"Surgical Nursing",q:"Four hours post-hysterectomy, a client has rapid pulse, low BP, restlessness, and soaked dressings. What should the nurse do first?",o:["Reassure the client","Increase IV fluid rate as ordered","Notify the surgeon immediately"],a:2,e:"Haemodynamic instability with soaked dressings indicates post-operative haemorrhage — a surgical emergency."},
+  {s:"Surgical Nursing",q:"On the 6th postoperative day, abdominal incision opens and intestines protrude. What is the nurse's priority?",o:["Apply sterile moist dressings","Push the intestines back","Notify the family"],a:0,e:"Cover exposed organs with sterile saline-soaked dressings to prevent drying and infection. Never push organs back."},
+  {s:"Surgical Nursing",q:"A client after abdominal surgery reports shortness of breath, chest pain, and low SpO2. What should the nurse suspect?",o:["Pneumonia","Atelectasis","Pulmonary embolism"],a:2,e:"Sudden dyspnoea, chest pain, and hypoxia post-operatively is pulmonary embolism until proven otherwise."},
+  {s:"Surgical Nursing",q:"Post-appendectomy, the client's NG tube drains 200ml of dark green fluid. What should the nurse do?",o:["Document as normal finding","Increase suction pressure","Irrigate the tube immediately"],a:0,e:"Dark green drainage is normal gastric content. Document amount, color, and consistency."},
+  {s:"Surgical Nursing",q:"A patient 24 hours post-thyroidectomy develops numbness around the mouth and tingling in fingers. What should the nurse suspect?",o:["Hyperkalemia","Hypocalcemia","Hyponatremia"],a:1,e:"Parathyroid damage during thyroidectomy causes hypocalcemia. Perioral numbness and tingling are classic signs."},
+  {s:"Surgical Nursing",q:"A client reports severe pain (9/10) despite IV morphine post-fracture surgery. The limb is pale and pulseless. What should the nurse suspect?",o:["Drug-seeking behavior","Compartment syndrome","Normal post-operative pain"],a:1,e:"Compartment syndrome presents with severe pain unrelieved by opioids, pallor, pulselessness, and paresthesia — a surgical emergency."},
+  {s:"Surgical Nursing",q:"Post-mastectomy, which instruction is most important?",o:["Avoid BP measurement on affected arm","Apply ice to surgical site continuously","Perform vigorous arm exercises immediately"],a:0,e:"The affected arm is at risk for lymphedema. Avoid BP, injections, and blood draws on that side."},
+  {s:"Surgical Nursing",q:"A client develops fever, tachycardia, and foul-smelling wound drainage on day 4 post-surgery. What is the priority?",o:["Obtain wound culture","Change dressing every 2 hours","Increase oral fluid intake"],a:0,e:"Signs of wound infection. Culture before starting antibiotics to identify the organism."},
+  {s:"Surgical Nursing",q:"Pre-operatively, which lab value must be reported immediately?",o:["Hemoglobin 12.5 g/dL","Platelet count 60,000/mm³","Sodium 138 mEq/L"],a:1,e:"Normal platelet count is 150,000-400,000. Below 100,000 increases bleeding risk — surgery may need to be postponed."},
+  {s:"Surgical Nursing",q:"A patient post-spinal anaesthesia reports severe headache worsened by sitting up. What is the cause?",o:["Meningitis","CSF leak","Epidural hematoma"],a:1,e:"Post-dural puncture headache is caused by CSF leak through dura. It worsens with upright position."},
+  {s:"Surgical Nursing",q:"After cataract surgery, which symptom requires immediate reporting?",o:["Mild eye discomfort","Sudden severe eye pain","Slightly blurred vision"],a:1,e:"Sudden severe eye pain post-cataract surgery may indicate increased intraocular pressure or infection."},
+  {s:"Surgical Nursing",q:"A client is scheduled for amputation. Which statement indicates effective coping?",o:["I will never be able to work again","I'm learning about prosthetics and rehabilitation","I don't want to talk about it"],a:1,e:"Seeking information and planning for rehabilitation demonstrates effective coping with body image change."},
+  {s:"Surgical Nursing",q:"Post-cholecystectomy, clay-colored stools are noted. What does this indicate?",o:["Normal post-operative finding","Bile duct obstruction","Adequate fat digestion"],a:1,e:"Clay-colored stools indicate absence of bile in intestines — suggests bile duct obstruction or injury."},
+  {s:"Community Health",q:"A community health nurse notices a lack of clean water sources and increasing diarrheal disease. What is the priority intervention?",o:["Provide individual household health education","Advocate for community-wide safe water supply","Distribute oral rehydration salts"],a:1,e:"Safe water infrastructure addresses the root cause of waterborne diarrhoeal diseases."},
+  {s:"Community Health",q:"High teenage pregnancy rates are identified. Which strategy best demonstrates primary prevention?",o:["Organizing prenatal clinics","Providing parenting classes for teenage mothers","Conducting school-based sexual health education"],a:2,e:"School-based sexual health education prevents teenage pregnancy before it happens — this is primary prevention."},
+  {s:"Community Health",q:"A nurse is managing a measles outbreak. Which intervention is most effective for secondary prevention?",o:["Conducting a vaccination campaign","Identifying and isolating suspected cases","Educating families about measles transmission"],a:1,e:"Secondary prevention means early detection and limiting spread. Isolating cases breaks the chain of transmission."},
+  {s:"Community Health",q:"Following a flood, which is the priority intervention to prevent communicable disease outbreaks?",o:["Establishing safe drinking water supply","Providing counselling to affected families","Ensuring continuous food distribution"],a:0,e:"Contaminated water drives cholera, typhoid, and dysentery after floods. Safe water supply is the single most important preventive measure."},
+  {s:"Community Health",q:"A rural community lacks access to healthcare facilities. What is the most sustainable solution?",o:["Organize monthly medical camps","Train community health volunteers","Provide ambulance services"],a:1,e:"Training community health volunteers builds local capacity and provides sustainable, accessible primary healthcare."},
+  {s:"Community Health",q:"High rates of malaria are reported. Which intervention addresses the root cause?",o:["Distributing antimalarial drugs","Indoor residual spraying and bed nets","Teaching symptoms of malaria"],a:1,e:"Vector control (spraying and bed nets) prevents transmission by reducing mosquito contact — addresses root cause."},
+  {s:"Community Health",q:"During a community assessment, high childhood malnutrition is identified. Which data collection method is most appropriate?",o:["Reviewing hospital admission records","Conducting door-to-door anthropometric measurements","Interviewing traditional healers"],a:1,e:"Door-to-door measurements identify malnourished children in the community, not just those who reach facilities."},
+  {s:"Community Health",q:"A nurse identifies environmental hazards in homes. Which action demonstrates advocacy?",o:["Educating individual families","Petitioning local government for housing standards","Providing home safety equipment"],a:1,e:"Advocacy involves influencing policy and systems. Petitioning for housing standards creates structural change."},
+  {s:"Community Health",q:"Cultural beliefs prevent women from attending antenatal clinics. What is the best approach?",o:["Enforce clinic attendance through penalties","Engage traditional birth attendants as partners","Conduct clinics in the district hospital only"],a:1,e:"Partnering with trusted traditional birth attendants respects culture while improving maternal health outcomes."},
+  {s:"Community Health",q:"A school-based deworming program is planned. Which level of prevention does this represent?",o:["Primary prevention","Secondary prevention","Tertiary prevention"],a:0,e:"Deworming prevents worm infestation before it occurs — this is primary prevention."},
+  {s:"Mental Health",q:"A 17-year-old girl with depression says life is not worth living. What should the nurse do first?",o:["Ask if she has a specific suicide plan","Notify the psychiatrist immediately","Encourage her to rest and talk later"],a:0,e:"Directly asking about a suicide plan is the priority — it does NOT increase risk. Assessing level of risk determines appropriate intervention."},
+  {s:"Mental Health",q:"A patient says he feels hopeless and nothing will ever get better. Which response demonstrates therapeutic communication?",o:["Don't worry, everything will be fine","Why do you feel that way?","Tell me more about what you are feeling"],a:2,e:"'Tell me more' is an open-ended, non-judgemental invitation that encourages the patient to express themselves."},
+  {s:"Mental Health",q:"A 45-year-old man has tremors, sweating, and agitation 12 hours after his last drink. Which medication should the nurse anticipate?",o:["Haloperidol","Lorazepam","Fluoxetine"],a:1,e:"These are alcohol withdrawal signs. Lorazepam (benzodiazepine) is first-line — it prevents seizures and reduces withdrawal severity."},
+  {s:"Mental Health",q:"A patient on lithium reports nausea, diarrhoea, and tremors. What should the nurse do?",o:["Reassure the patient these are normal side effects","Hold the medication and notify the provider","Encourage fluids and continue the medication"],a:1,e:"These are signs of lithium toxicity. Hold the drug immediately and notify the provider."},
+  {s:"Mental Health",q:"An elderly patient is disoriented with visual hallucinations after surgery. The nurse suspects:",o:["Dementia","Schizophrenia","Delirium"],a:2,e:"Post-operative delirium is common in elderly patients due to anaesthesia, hypoxia, or infection. It is acute and reversible."},
+  {s:"Mental Health",q:"A patient with schizophrenia reports that the TV is sending him messages. This is an example of:",o:["Delusion of reference","Auditory hallucination","Thought insertion"],a:0,e:"Delusion of reference is a false belief that environmental cues (TV, radio) are directed specifically at oneself."},
+  {s:"Mental Health",q:"A patient with bipolar disorder in manic phase has not slept for 3 days. What is the priority?",o:["Encourage group activities","Provide high-calorie finger foods","Reduce environmental stimulation"],a:2,e:"Reducing stimulation (dim lights, quiet room, limit visitors) helps calm the patient and promotes rest."},
+  {s:"Mental Health",q:"A patient with depression refuses to eat. Which intervention is most appropriate?",o:["Force fluids and foods","Sit with the patient during meals","Allow the patient to skip meals"],a:1,e:"Sitting with the patient provides support and encouragement without force, respecting autonomy while promoting nutrition."},
+  {s:"Mental Health",q:"A patient on haloperidol develops muscle rigidity, fever, and altered mental status. What should the nurse suspect?",o:["Extrapyramidal symptoms","Neuroleptic malignant syndrome","Tardive dyskinesia"],a:1,e:"NMS is a rare but life-threatening reaction to antipsychotics. Stop the drug and treat as an emergency."},
+  {s:"Mental Health",q:"Which statement by a patient with anxiety indicates effective coping?",o:["When I feel anxious, I practice deep breathing","I avoid situations that make me anxious","I take extra medication when I feel stressed"],a:0,e:"Deep breathing is a healthy coping strategy that manages anxiety without avoidance or medication misuse."},
+  {s:"Mental Health",q:"A patient with PTSD is startled by loud noises. This is an example of:",o:["Hypervigilance","Flashback","Dissociation"],a:0,e:"Hypervigilance is an exaggerated startle response and heightened awareness of surroundings common in PTSD."},
+  {s:"Mental Health",q:"A nurse observes a patient with OCD washing hands repeatedly until they bleed. What should the nurse do?",o:["Tell the patient to stop immediately","Set time limits for handwashing","Ignore the behavior to avoid reinforcement"],a:1,e:"Setting limits reduces the behavior gradually without causing severe anxiety. Abrupt stopping increases distress."},
+  {s:"Mental Health",q:"A patient with anorexia nervosa has BMI of 15. Which complication is most life-threatening?",o:["Electrolyte imbalance","Amenorrhea","Social isolation"],a:0,e:"Severe malnutrition causes electrolyte imbalances (especially low potassium) which can cause fatal cardiac arrhythmias."},
+  {s:"Mental Health",q:"A patient asks the nurse 'Am I crazy?' The best response is:",o:["No, you're not crazy, don't worry","What makes you ask that question?","Let's talk about something else"],a:1,e:"Reflecting the question back encourages the patient to explore their feelings and concerns."},
+  {s:"Mental Health",q:"Which behavior indicates a patient is ready for discharge from a psychiatric unit?",o:["Absence of all symptoms","Ability to identify triggers and coping strategies","Compliance with all hospital rules"],a:1,e:"Recovery is about managing symptoms and developing coping skills, not complete absence of symptoms."},
+  {s:"Nursing Procedures",q:"A nurse performs urinary catheterization for a 65-year-old woman. To prevent infection, the nurse should:",o:["Inflate the balloon before insertion","Maintain a closed drainage system","Place drainage bag above bladder level"],a:1,e:"A closed drainage system prevents external pathogens entering the urinary tract. The bag must ALWAYS be below bladder level."},
+  {s:"Nursing Procedures",q:"A patient receiving IV therapy develops swelling, coolness, and pain at the insertion site. This indicates:",o:["Phlebitis","Infiltration","Air embolism"],a:1,e:"Infiltration occurs when IV fluid leaks into surrounding tissue, causing coolness and swelling. Stop the infusion immediately."},
+  {s:"Nursing Procedures",q:"Before blood transfusion, what is the most critical step?",o:["Verify the patient's identity and blood unit with another nurse","Assess the patient's urine output","Warm the blood unit to room temperature"],a:0,e:"Misidentification is the leading cause of fatal transfusion reactions. Two-nurse verification is the most critical safety step."},
+  {s:"Nursing Procedures",q:"While performing CPR on an adult, the correct compression-to-ventilation ratio is:",o:["30:2 for one or two rescuers","15:2 for one rescuer","5:1 for all cases"],a:0,e:"AHA guidelines: 30:2 for adult CPR by one or two rescuers at 100-120 compressions/minute with depth of at least 5cm."},
+  {s:"Nursing Procedures",q:"When administering an intramuscular injection to an adult, the appropriate needle length is:",o:["½ inch (1.3 cm)","1 inch (2.5 cm)","1½ inches (3.8 cm)"],a:2,e:"Adults require 1½ inch needle to reach muscle tissue. Shorter needles may result in subcutaneous injection."},
+  {s:"Nursing Procedures",q:"A patient has an order for nasogastric tube feeding. Before administering, the nurse should:",o:["Auscultate bowel sounds","Check gastric residual volume","Elevate head of bed to 30-45 degrees"],a:2,e:"Elevating the head prevents aspiration. Residual is checked after elevation but before feeding."},
+  {s:"Nursing Procedures",q:"The correct technique for measuring blood pressure is:",o:["Use a cuff that covers two-thirds of the upper arm","Position the arm at heart level","Deflate the cuff rapidly"],a:1,e:"The arm must be at heart level. Above or below gives false readings. Cuff should cover 80% of arm."},
+  {s:"Nursing Procedures",q:"When collecting a midstream urine specimen, the nurse should instruct the patient to:",o:["Void a small amount, stop, then collect the specimen","Collect the first morning void","Refrigerate the specimen immediately"],a:0,e:"Midstream collection reduces contamination from skin flora at the urethral opening."},
+  {s:"Nursing Procedures",q:"A patient is receiving oxygen via face mask at 8L/min. Which is the priority safety measure?",o:["Ensure no smoking near oxygen source","Check oxygen saturation every 8 hours","Keep the mask on continuously"],a:0,e:"Oxygen supports combustion. No smoking signs and enforcement are critical safety measures."},
+  {s:"Nursing Procedures",q:"The correct order for donning PPE is:",o:["Gown, mask, goggles, gloves","Mask, goggles, gown, gloves","Gloves, gown, mask, goggles"],a:1,e:"Mask and goggles first (protect face), then gown (ties at neck and waist), then gloves (cover gown cuffs)."},
+  {s:"Nursing Procedures",q:"When removing PPE, which item should be removed last?",o:["Gloves","Gown","Mask"],a:2,e:"Mask is removed last because hands are now clean. Gloves are removed first (most contaminated)."},
+  {s:"Nursing Procedures",q:"A patient requires suctioning. The maximum suction time per catheter pass is:",o:["5 seconds","10-15 seconds","30 seconds"],a:1,e:"Maximum 10-15 seconds per pass to prevent hypoxia. Allow the patient to breathe between passes."},
+  {s:"Nursing Procedures",q:"The correct site for measuring apical pulse is:",o:["Left 5th intercostal space, midclavicular line","Right 2nd intercostal space, sternal border","Left 2nd intercostal space, midclavicular line"],a:0,e:"The apex of the heart is at the left 5th ICS, MCL. This is where the mitral valve is best heard."},
+  {s:"Nursing Procedures",q:"A Z-track injection technique is used to:",o:["Reduce pain","Prevent medication leakage","Speed absorption"],a:1,e:"Z-track displaces tissue to seal the needle track and prevent medication from leaking back along the path."},
+  {s:"Nursing Procedures",q:"When performing wound irrigation, the nurse should:",o:["Use sterile technique","Irrigate from cleanest to dirtiest area","Apply continuous pressure"],a:1,e:"Irrigate from clean to dirty to prevent contamination. Use gentle pressure to avoid tissue damage."},
+  {s:"Nursing Ethics",q:"A nurse discovers a colleague charting medications that were not administered. What ethical principle is MOST at risk?",o:["Beneficence","Fidelity","Veracity"],a:2,e:"Veracity is the duty to be truthful. Falsifying medication records is a direct violation of veracity and professional misconduct."},
+  {s:"Nursing Ethics",q:"A terminally ill patient refuses further chemotherapy but the family insists treatment continue. The nurse supports the patient. Which principle is upheld?",o:["Autonomy","Non-maleficence","Justice"],a:0,e:"Autonomy is the patient's right to make informed decisions. A competent adult's right to refuse treatment must be respected."},
+  {s:"Nursing Ethics",q:"During shift handoff, a nurse discusses a patient's diagnosis in the hallway where visitors overhear. Which principle is violated?",o:["Confidentiality","Justice","Beneficence"],a:0,e:"Confidentiality requires patient information is only shared with those directly involved in care."},
+  {s:"Nursing Ethics",q:"A nurse advocates for equal access to dialysis regardless of socioeconomic status. This demonstrates:",o:["Fidelity","Justice","Veracity"],a:1,e:"Justice means fair, equitable distribution of healthcare resources regardless of wealth, race, or social status."},
+  {s:"Nursing Ethics",q:"A patient asks the nurse not to tell the family about a terminal diagnosis. What should the nurse do?",o:["Tell the family anyway because they need to know","Respect the patient's wishes","Convince the patient to tell the family"],a:1,e:"Patient autonomy and confidentiality must be respected. The nurse should explore the patient's reasons but respect their decision."},
+  {s:"Nursing Ethics",q:"A nurse witnesses a medication error by a senior colleague. What is the ethical action?",o:["Report the error as per facility protocol","Keep quiet to avoid conflict","Confront the colleague privately only"],a:0,e:"Patient safety is paramount. The error must be reported through proper channels regardless of hierarchy."},
+  {s:"Nursing Ethics",q:"A competent Jehovah's Witness refuses blood transfusion despite life-threatening hemorrhage. The nurse should:",o:["Administer blood anyway to save the patient's life","Respect the patient's religious beliefs","Obtain consent from the family instead"],a:1,e:"A competent adult's informed refusal must be respected even if it may result in death. This upholds autonomy."},
+  {s:"Nursing Ethics",q:"A nurse is assigned more patients than safely manageable. What should the nurse do first?",o:["Accept the assignment to avoid conflict","Document the unsafe assignment and notify the supervisor","Refuse to work and leave the facility"],a:1,e:"The nurse has a duty to advocate for patient safety. Document concerns and escalate through proper channels."},
+  {s:"Nursing Ethics",q:"A pharmaceutical company offers nurses gifts to promote their products. This raises concerns about:",o:["Veracity","Conflict of interest","Non-maleficence"],a:1,e:"Accepting gifts from companies creates potential conflict of interest that may influence clinical decisions."},
+  {s:"Nursing Ethics",q:"A research study offers payment to participants. What ethical principle must be ensured?",o:["Payment does not coerce participation","All participants receive equal payment","Payment is made before the study"],a:0,e:"Payment should compensate time but not be so large that it coerces vulnerable people to participate."},
+  {s:"Pediatric Nursing",q:"A 6-month-old infant is admitted with diarrhea. Which assessment finding requires immediate intervention?",o:["Decreased skin turgor","Sunken anterior fontanelle","Capillary refill time of 4 seconds"],a:2,e:"Normal capillary refill is under 2 seconds. Four seconds indicates severe dehydration and circulatory compromise."},
+  {s:"Pediatric Nursing",q:"A 3-year-old child refuses to take oral medication. What is the best approach?",o:["Mix the medication in a full bottle of milk","Tell the child they will get an injection instead","Offer a choice of juice or water to take with the medicine"],a:2,e:"Offering choices gives the child some control. Never mix medicine in essential foods or use injections as threats."},
+  {s:"Pediatric Nursing",q:"An infant is receiving phototherapy for jaundice. Which nursing action is essential?",o:["Keep the infant clothed to maintain temperature","Cover the infant's eyes with patches","Limit feeding to reduce bilirubin production"],a:1,e:"Eye protection prevents retinal damage from phototherapy lights. The infant should be naked except for the eyes and genitals."},
+  {s:"Pediatric Nursing",q:"A 2-year-old has a febrile seizure. What should the nurse do during the seizure?",o:["Restrain the child to prevent injury","Position the child on their side","Insert a padded tongue blade"],a:1,e:"Position on side to prevent aspiration. Never restrain or put anything in the mouth during a seizure."},
+  {s:"Pediatric Nursing",q:"Which play activity is most appropriate for a hospitalized 4-year-old?",o:["Playing doctor and nurse","Competitive board games","Reading complex stories"],a:0,e:"Therapeutic play (playing doctor) helps preschoolers process and cope with hospitalization."},
+  {s:"Obstetric Nursing",q:"A pregnant woman at 28 weeks has glucose screening result of 160 mg/dL. What is the next step?",o:["Diagnose gestational diabetes","Order 3-hour glucose tolerance test","Repeat screening in 4 weeks"],a:1,e:"Screening glucose above 140 mg/dL requires confirmatory 3-hour GTT for gestational diabetes diagnosis."},
+  {s:"Obstetric Nursing",q:"During labor, fetal heart rate drops to 90 bpm during contractions. What should the nurse do first?",o:["Continue monitoring","Change the mother's position","Prepare for emergency cesarean"],a:1,e:"Variable decelerations may be due to cord compression. Position change (left lateral) may relieve compression."},
+  {s:"Obstetric Nursing",q:"A woman in labor has membranes rupture with thick green fluid. This indicates:",o:["Normal amniotic fluid","Meconium-stained fluid","Infection"],a:1,e:"Green or yellow-brown fluid indicates meconium passage suggesting possible fetal distress."},
+  {s:"Obstetric Nursing",q:"Post-delivery, a woman has continuous trickling of bright red blood and a firm fundus. This suggests:",o:["Uterine atony","Cervical laceration","Retained placenta"],a:1,e:"Firm fundus with continuous bleeding indicates laceration. Atony presents with soft, boggy uterus."},
+  {s:"Obstetric Nursing",q:"Which finding in a newborn requires immediate reporting?",o:["Acrocyanosis","Heart rate of 110 bpm","Respiratory rate of 70 breaths/min"],a:2,e:"Normal newborn respiratory rate is 30-60/min. 70/min indicates respiratory distress."},
+  {s:"Nursing Practice",q:"Nursing implications in diabetes self-care management include: I. Ensuring improved glycemic control II. Patient teaching to prevent complications III. Referring patient to a dietitian IV. Referring patient to a diabetic clinic",o:["III and IV","I and II","I and IV"],a:1,e:"Ensuring improved glycemic control and patient teaching to prevent complications are essential nursing implications for diabetes self-care management that are critical for preventing long-term complications."},
+{s:"Nursing Practice",q:"Nursing theories help the professional Nurse/Midwife in: I. Planning effective nursing intervention II. Making sound clinical judgments III. Understanding connections between pieces of data IV. Evaluating outcomes of intervention",o:["I, III and IV","I and II","I, II, III and IV"],a:2,e:"Nursing theories are frameworks that provide a systematic way of thinking about and understanding patient care, allowing the professional nurse/midwife to apply knowledge, make decisions, and develop and implement effective nursing interventions."},
+{s:"Mental Health",q:"Oculogyric crisis occasionally occurs during the administration of:",o:["Diazepam (valium)","Chlorpromazine (largactil)","Benzhexol hydrochloride (artane)"],a:1,e:"Oculogyric crisis is a neurological side effect characterised by uncontrolled and sustained upward deviation of the eyes and is a known adverse reaction to chlorpromazine (Largactil), a phenothiazine antipsychotic medication."},
+{s:"Nursing Ethics",q:"On a ward a Doctor prescribed a head CT scan for an unconscious client. Relatives think it will save their brother's life though the Nurse explained the client must be conscious. What should the Nurse do? I. Let the Doctor explain further II. Let the doctor call ambulance and transport unconscious patient III. Allow lab technician to explain procedures IV. Reassure relatives and continue to nurse client",o:["I, II and III","I, III and IV","I, II and IV"],a:1,e:"This upholds the nurse's duty of care and ensures relatives have adequate information about the procedure and risks while continuing to provide care to the unconscious client."},
+{s:"Obstetric Nursing",q:"On placental examination, the midwife noticed that the blood vessels were radiating beyond the placental edge. Which of the following indicates the findings?",o:["Battledore","Succenturiate","Circumvallate"],a:0,e:"When examining the placenta, if blood vessels radiate beyond the placental edge, it is referred to as 'battledore placenta,' which may increase the risk of bleeding during delivery or cause foetal growth restriction."},
+{s:"Pediatric Nursing",q:"On the health record card, a marasmus child can be identified by:",o:["Slowly increase in weight","Irregular weight below the 5th percentile","Failure to gain weight"],a:2,e:"The child's weight may be below the 5th percentile, but the key feature is that they fail to gain weight despite receiving adequate nutrition."},
+{s:"Community Health",q:"One major advantage of home visiting over health facility care is that:",o:["Clients are readily available","The entire family is involved","The Nurse can reach the home easily"],a:1,e:"Involving the entire family in home visiting provides a more comprehensive view of the patient's health and social factors that may be affecting their health."},
+{s:"Medical Nursing",q:"One of the most difficult aspects of nursing an epileptic patient is:",o:["Encouraging him to maintain his personal hygiene","Getting him to understand the treatment regime","Forming good relationship with the patient"],a:1,e:"Epilepsy requires complex and ongoing treatment, and patients may face challenges understanding or adhering to their treatment regime due to cognitive impairments or medication side effects."},
+{s:"Community Health",q:"One of the purposes of epidemiology is to:",o:["Ensure prompt notification of diseases","Train adequate staff to control diseases","Identify the causes of diseases"],a:2,e:"The main purpose of epidemiology is to investigate and identify the factors that contribute to the occurrence and distribution of disease in a population."},
+{s:"Environmental Health",q:"One of these pests destroys crops after they have been harvested:",o:["Beetle","Weevil","Bed bug"],a:1,e:"Weevils are known to destroy crops after harvest by laying eggs in the crop, and the larvae feed on the inside of the crop, causing damage and reducing its quality."},
+{s:"Obstetric Nursing",q:"Overstretching of the anterior vaginal wall during labour can lead to:",o:["Vesico-vaginal fistula","Recto-vaginal fistula","Cystocele"],a:2,e:"A cystocele, also known as a prolapsed bladder, occurs when the wall between a woman's bladder and vagina weakens and allows the bladder to droop into the vagina, often as a result of childbirth."},
+{s:"Mental Health",q:"Patients suffering from mania often:",o:["Suspect people of whatever they are","Shun peoples' company","Interfere with other people's affairs"],a:2,e:"Mania can cause individuals to engage in impulsive or reckless behavior and may act in a grandiose manner with difficulty recognizing the consequences of their actions on others."},
+{s:"Mental Health",q:"Patients who display very bizarre behavior most likely have which type of personality disorder?",o:["Schizotypal","Narcissistic","Antisocial"],a:0,e:"Schizotypal personality disorder is characterised by odd beliefs, magical thinking, unusual perceptual experiences, and eccentric behaviour that often lacks social or cultural norms."},
+{s:"Mental Health",q:"Patrick is very aggressive on the ward and threatens the nurse. The nurse should:",o:["Try to remain as calm and unruffled as possible","Shout loudly for assistance","Ignore the patient and pretend to have noticed nothing"],a:0,e:"Remaining calm and unruffled can help to de-escalate the situation and prevent further aggression."},
+{s:"Obstetric Nursing",q:"Perineal laceration through the perineal muscles and the muscle layer that surrounds the anal canal is described as what degree tear?",o:["2nd degree","3rd degree","4th degree"],a:1,e:"A 2nd-degree tear involves injury to the perineal muscles but not the anal sphincter, while a 3rd-degree tear involves injury to the anal sphincter muscles."},
+{s:"Pediatric Nursing",q:"Permanent dentition begins at/around what age (in years)?",o:["6","4","8"],a:0,e:"At this age, the primary teeth begin to fall out and are replaced by permanent teeth, starting with the first molars."},
+{s:"Geriatric Nursing",q:"Persistent confusion in the elderly patient admitted to your health institution is most likely caused by:",o:["Continuous deterioration","Unfamiliar environment","Frustration and anger at the family"],a:1,e:"Hospital or institutional delirium, caused by an unfamiliar environment, is a common cause of persistent confusion in elderly patients."},
+{s:"Occupational Health",q:"Personal protection of the worker against exposure to occupational risk is to:",o:["Advise on the work environment","Ensure collective bargaining","Provide protective devices"],a:2,e:"It minimises the workers' exposure to hazards that may cause injury or illness, ensuring their safety and well-being."},
+{s:"Mental Health",q:"A client admitted to the emergency department following trauma would initially be expected to react with:",o:["Denial","Acceptance","Anger"],a:0,e:"It is a common initial reaction where the patient may have difficulty accepting or believing what happened and may engage in a psychological defence mechanism to cope."},
+{s:"Pediatric Nursing",q:"Which of the following plays would you expect a child in the school going age (6-12 years) to perform?",o:["Competitive sports","Sophisticated play","Solitary independent play"],a:0,e:"Engaging in competitive sports requires teamwork, cooperation, and communication with peers, which helps children develop social skills."},
+{s:"Pediatric Nursing",q:"Play materials for children in the Paediatric unit must be: I. Unbreakable II. Smaller and removable III. Washable IV. Heavy",o:["I and II","I and III","I, II and IV"],a:1,e:"Play materials must be unbreakable to prevent injury and washable to ensure cleanliness and prevent infection. Heavy materials may be difficult for the child to manipulate."},
+{s:"Environmental Health",q:"It is necessary to preserve food through the following means: I. Fortification II. Smoking III. Refrigeration",o:["I and III","I and II","II and III"],a:2,e:"Smoking and refrigeration are both methods commonly used for food preservation, while fortification involves adding nutrients to food and is not a preservation method."},
+{s:"Obstetric Nursing",q:"Post-natal examination is conducted seven to ten days after delivery to ensure: I. Lactation is established and baby has sufficient milk II. Post-natal exercises are taught and practiced III. The organs affected by pregnancy and labour are returning to their pre-pregnant state",o:["II and III","I and III","I and II"],a:1,e:"The primary focus is on assessing the mother's physical recovery and the baby's health."},
+{s:"Obstetric Nursing",q:"Pregnancy-induced hypertension is characterized by the following signs EXCEPT:",o:["Proteinuria","Ketonuria","Excessive weight gain"],a:1,e:"Ketonuria, or the presence of ketones in the urine, is not a characteristic sign of pregnancy-induced hypertension and is more commonly associated with conditions such as diabetes or starvation."},
+{s:"Surgical Nursing",q:"Prolonged bed rest after surgery may cause formation of deep venous thrombosis resulting in:",o:["Pulmonary embolism","Coronary occlusion","Dry gangrene of a limb"],a:0,e:"If the clot dislodges and travels to the lungs, it can cause pulmonary embolism, which can have life-threatening consequences."},
+{s:"Mental Health",q:"Prolonged hyperactive state of manic patient may result in:",o:["Destruction","Malnutrition","Exhaustion"],a:2,e:"It can lead to exhaustion due to the excessive physical and mental demands on the body associated with elevated mood, energy, and activity levels."},
+{s:"Nutrition",q:"Prolonged insufficient intake of vitamin A rich foods results in:",o:["Conjunctivitis","Corneal ulceration","Xerophthalmia"],a:2,e:"Xerophthalmia is a condition that results from prolonged vitamin A deficiency and can lead to night blindness, corneal dryness, ulceration, and blindness if untreated."},
+{s:"Mental Health",q:"Psychiatric mental health nursing functions include secondary prevention which involves: I. Conduct health education II. Engaging in community and political activity III. Providing emergency treatment IV. Screening and evaluate patient promptly",o:["I and II","III and IV","I, II and III"],a:1,e:"Providing emergency treatment and promptly screening and evaluating patients for mental health issues are important components of secondary prevention."},
+{s:"Surgical Nursing",q:"Psychological preparation of a patient before surgery includes: I. Allowing patient to interact with theatre staff II. Answering all questions objectively III. Explaining operative procedures IV. Introducing patient to ward mates",o:["II, III, IV","I, II, IV","I, II, III"],a:2,e:"The purpose is to reduce anxiety, increase understanding of the surgical process, and promote cooperation. Introducing to ward mates is not specific to pre-op preparation."},
+{s:"Obstetric Nursing",q:"Puerperal women are advised on early ambulation to: I. Promote good circulation II. Improve drainage of lochia III. Make their abdomen flat",o:["I and II","I and III","II and III"],a:0,e:"Early ambulation improves circulation by increasing blood flow and preventing blood clots, and promotes uterine contractions to improve lochia drainage."},
+  {s:"Oncology Nursing",q:"Teaching points to minimize hair loss in breast cancer chemotherapy include: I. Avoiding electric hair dryers II. Shampoo hair daily III. Use eyebrow pencil if hair loss affects eye areas IV. Use wide-toothed comb",o:["I, II and III","I, III and IV","I, II, III and IV"],a:1,e:"Using hair dryers and shampooing frequently can worsen hair damage, while a wide-toothed comb is gentler."},
+{s:"Rehabilitation",q:"The aim of rehabilitation is to:",o:["Make the disabled person live with maximum capability","Inform the family about resources available","Provide disabled persons with required gadgets"],a:0,e:"Rehabilitation maximizes independence, productivity, and quality of life."},
+{s:"Management",q:"The team supervisor's major function was:",o:["Guiding the teams","Listening to complaints","Following teams"],a:0,e:"Guiding teams ensures effective communication and resource management."},
+{s:"Obstetric Nursing",q:"Suckling stimulates secretion of more milk. This is referred to as:",o:["Let-down reflex","Stimulus","Back pressure"],a:0,e:"Oxytocin is released during breastfeeding causing milk expulsion."},
+{s:"Pediatric Nursing",q:"The posterior fontanelle closes by how many weeks?",o:["2-4","4-6","6-8"],a:2,e:"The posterior fontanelle closes by 6-8 weeks."},
+{s:"Management",q:"Which action would you rate as efficient?",o:["Supervising the teams","Availability of resources","Immunizing seven hundred children"],a:2,e:"Efficiency is measured by achievement of the primary goal."},
+{s:"Medical Nursing",q:"Best indication a diabetic patient is successfully managing disease for discharge:",o:["Compliance with insulin administration","Demonstrated knowledge of disease","Stabilization of serum glucose"],a:2,e:"Stabilization of serum glucose indicates disease control."},
+{s:"Obstetric Nursing",q:"BEST time to begin bonding between newborn and mother:",o:["Six hours after delivery","Twelve hours after delivery","Within the first hour"],a:2,e:"First hour promotes bonding, breastfeeding success, and infant health."},
+{s:"Nursing Ethics",q:"BEST way for nurse to react to physical disfigurement in patient:",o:["Ignore the disfigurement","Obtain full details by direct questioning","Allow subject to emerge naturally"],a:2,e:"Shows respect for privacy and dignity."},
+{s:"Obstetric Nursing",q:"Blood pressure at first visit is to: I. Find out usual level II. Compare subsequent readings III. Be repeated after thirty minutes",o:["I and III","I and II","II and III"],a:1,e:"Baseline reading compares subsequent readings."},
+{s:"Pediatric Nursing",q:"Bones of vault of foetal skull develop from which tissue?",o:["Cartilage","Membrane","Fibrous"],a:2,e:"Formed through intramembranous ossification from fibrous membranes."},
+{s:"Geriatric Nursing",q:"Asking if patient can bathe and care for himself assesses:",o:["Advanced directives","Activities of daily living","Social support"],a:1,e:"ADLs are basic self-care tasks."},
+{s:"Nursing Ethics",q:"Patient rights include: I. Consent or decline treatment II. Comply with prescribed treatment III. Personal safety IV. Seek second opinion",o:["II, III and IV","I, II and III","I, III and IV"],a:2,e:"Compliance is responsibility, not right."},
+{s:"Community Health",q:"CHPS process aims at:",o:["Mobilizing resources","Increasing health status of people","Selecting and orienting staff"],a:1,e:"CHPS improves health status through community interventions."},
+{s:"Nursing Practice",q:"'Client will remain free from infection' is an example of:",o:["Nursing diagnosis","Expected outcome","Objective outcome criteria"],a:1,e:"Specific, measurable goal established with patient."},
+{s:"Community Health",q:"Concept of health education aims at:",o:["Giving advice to people","Enabling people to change behavior","Strengthening attitude"],a:1,e:"Health education empowers behavioral change."},
+{s:"Nursing Ethics",q:"D.D.N.S urging staff to improve client conditions is which ethical principle?",o:["Beneficence","Fidelity","Veracity"],a:0,e:"Beneficence promotes patient welfare."},
+{s:"Mental Health",q:"Desired outcome for panic attacks after trauma:",o:["Maintain manageable anxiety level","Demonstrate hope for future","Verbalize acceptance of self as worthy"],a:0,e:"Primary goal is managing anxiety."},
+{s:"Community Health",q:"District Health Management Team NOT responsible for:",o:["Organizing communal activities","Choosing and training volunteers","Securing land title documents"],a:2,e:"Land titles fall under land management authorities."},
+{s:"Nutrition",q:"End product of digestion is known as:",o:["Watery secretion","Chyme","Salivary amylase"],a:1,e:"Chyme continues digestion in small intestine."},
+{s:"Surgical Nursing",q:"Characteristics of wound healed by primary intention EXCEPT:",o:["Flap design","Flap closure","Skin graft"],a:2,e:"Skin grafting not characteristic of primary intention."},
+{s:"Surgical Nursing",q:"Systemic complication of burns EXCEPT:",o:["Keloids","Hypothermia","Shock"],a:0,e:"Keloids are localised, not systemic."},
+{s:"Pediatric Nursing",q:"Behavioural indications of pain in children EXCEPT:",o:["Remaining immobile","Respiration greater than 60","Facial grimacing"],a:1,e:"Respiration >60 is physiological, not behavioural."},
+{s:"Medical Nursing",q:"Findings to diagnose hookworm infestation EXCEPT:",o:["Positive occult blood test","Anaemia","Hookworm ova in stool"],a:0,e:"Occult blood test not specific to hookworm."},
+{s:"Obstetric Nursing",q:"Functions of cervix EXCEPT:",o:["Prepares bed for fertilized ovum","Dilates during labour","Prevention of infection"],a:0,e:"Endometrium, not cervix, prepares bed for ovum."},
+{s:"Medical Nursing",q:"Microvascular complications of diabetes EXCEPT:",o:["Retinopathy","Ischaemic heart disease","Numbness in feet"],a:1,e:"Ischemic heart disease is macrovascular."},
+{s:"Surgical Nursing",q:"Complications of haemorrhoidectomy EXCEPT: I. Anal fissure II. Rectal perforation III. Urinary retention IV. Fistula formation",o:["I, II and III","I, II and IV","II, III and IV"],a:0,e:"Typical complications are anal fissure, rectal perforation, urinary retention."},
+{s:"Obstetric Nursing",q:"Risk factors during pregnancy EXCEPT:",o:["Increasing maternal weight with uterine size","Head not engaged in primigravid at term","Uterus large or small for gestational age"],a:0,e:"Increasing weight with uterine size is normal."},
+{s:"Pediatric Nursing",q:"Effects of oestrogens during puberty EXCEPT:",o:["Increase subcutaneous fat","Increase length of long bones","Develop breast duct system"],a:1,e:"Growth hormone, not oestrogen, increases bone length."},
+{s:"Mental Health",q:"Themes characterizing delusions: I. Persecutory II. Religious III. Referential IV. Professional",o:["II, III and IV","I, II and IV","I, II and III"],a:2,e:"Persecutory, religious, referential are delusional themes."},
+{s:"Medical Nursing",q:"Grave's disease clinical findings:",o:["Exophthalmos, palpitations, nervousness","Dysphagia, fever, restlessness","Chronic pain and thyroid tenderness"],a:0,e:"Graves' causes bulging eyes, rapid heartbeat, anxiety."},
+{s:"Pediatric Nursing",q:"Physician selecting drugs for 6-year-old with pneumonia uses:",o:["Sensitivity of causative organism","Child tolerance of drug","Physician preference"],a:0,e:"Choice depends on organism susceptibility."},
+{s:"Community Health",q:"Factors influencing attitude towards seeking healthcare: I. Attitude of providers II. Belief systems III. Emotional problems IV. Previous experience",o:["I, II and IV","I, II and III","II, III and IV"],a:0,e:"Provider attitude, beliefs, previous experience influence healthcare seeking."},
+{s:"Nursing Practice",q:"Overall objective of counseling is to:",o:["Ensure students understand problems","Probe to find cause","Guide students to solve own problems"],a:2,e:"Counseling guides individuals to solve own problems."},
+{s:"Obstetric Nursing",q:"Risks of catheterization: I. Vesicovaginal fistula II. Urinary infection III. Permanent urethral damage IV. Urethral trauma",o:["II and III","I and III","II and IV"],a:2,e:"Catheterization risks urinary infection and urethral trauma."},
+{s:"Nursing Practice",q:"Legal purpose of defining nursing scope protects: I. Nurse II. Doctor III. Patient IV. Public",o:["I, III and IV","I and II","II and III"],a:0,e:"Protects nurse, patient, and public."},
+{s:"Obstetric Nursing",q:"Woman's menstrual cycle length depends on which phase?",o:["Ovulatory","Secretory","Proliferative"],a:2,e:"Proliferative phase lasts from first day of bleeding until ovulation."},
+{s:"Obstetric Nursing",q:"Main action of combined oral contraceptive pills:",o:["Increased tubal motility","Inhibits ovulation","Inhibits implantation"],a:1,e:"COCPs prevent pregnancy by inhibiting ovulation."},
+{s:"Mental Health",q:"Main idea in psychotherapy should be:",o:["Communication between client and caregiver","Meeting physiological needs","Maintaining individuality"],a:0,e:"Effective communication is central to psychotherapy."},
+{s:"Medical Nursing",q:"Management of diarrhoea includes: I. Chemotherapy II. Dietary management III. Rehydration IV. Symptomatic management",o:["I, II, III and IV","I, II and III","I, III and IV"],a:0,e:"All interventions target underlying cause and symptoms."},
+{s:"Obstetric Nursing",q:"Midwife maintains flexion during delivery to:",o:["Prevent perineal tears","Allow smallest diameter through pelvis","Prevent repulsive delivery"],a:1,e:"Flexion allows smallest diameter through pelvis."},
+{s:"Obstetric Nursing",q:"Effects of full bladder in labour: I. Delays placenta delivery II. Increases contractions III. Can cause vesicovaginal fistula IV. Causes pain",o:["I, II, III and IV","II and III","I, III and IV"],a:2,e:"Full bladder obstructs uterus, risks fistula, causes pain."},
+{s:"Obstetric Nursing",q:"Midwife teaching primipara to strike baby's cheek elicits which reflex?",o:["Sucking","Rooting","Grasp"],a:1,e:"Rooting reflex helps babies locate nipple."},
+{s:"Nursing Practice",q:"Asking house number on first visit is part of which history?",o:["Social","Obstetrical","Family"],a:0,e:"Social history includes lifestyle and living situation."},
+{s:"Community Health",q:"Ministry of Gender, Children and Social Protection EXCEPT:",o:["Seek welfare of male children only","Legal aid","Social protection for all children"],a:0,e:"Promotes well-being of all children regardless of gender."},
+{s:"Nursing Ethics",q:"Moral theory of deontology explains EXCEPT:",o:["When outcome is good, it should be done","Whatever is wrong should not be done","If act is right, it should be done"],a:0,e:"Deontology not based solely on outcomes."},
+{s:"Surgical Nursing",q:"Most common complication after huge scrotal herniorrhaphy:",o:["Ejaculation failure","Epididymo orchitis","Scrotal haematoma"],a:2,e:"High risk of bleeding from surgical site."},
+{s:"Mental Health",q:"MOST common hallucination in schizophrenia:",o:["Gustatory","Tactile","Auditory"],a:2,e:"Auditory hallucinations affect up to 70% with schizophrenia."},
+{s:"Surgical Nursing",q:"MOST critical factor in care after cleft lip repair:",o:["Prevention of vomiting","Maintenance of patent airway","Administration of parenteral fluids"],a:1,e:"Maintaining airway is essential for oxygenation."},
+{s:"Pediatric Nursing",q:"MOST influential factor negatively affecting children's health:",o:["Poverty","Prematurity","Chronic illness"],a:0,e:"Poverty limits access to resources and increases hazards."},
+{s:"Nursing Practice",q:"New nurse recognizing family as constant in patient's life brings to mind family:",o:["Child Partnership Care","Involvement Care Practice","Centre Care Practice"],a:1,e:"Emphasizes family involvement in patient care."},
+  {s:"Obstetric Nursing",q:"Normal length of non-pregnant uterus in centimetres:",o:["4","7.5","5"],a:1,e:"Non-pregnant uterus is about 7.5 centimetres long."},
+{s:"Obstetric Nursing",q:"Normal pH of vaginal fluid varies between:",o:["4.8 and 5.5","3.8 and 4.5","2.8 and 3.5"],a:1,e:"Normal vaginal pH is acidic, 3.8 to 4.5."},
+{s:"Nursing Ethics",q:"Nurse failing to clean patient who soiled himself may be accused of:",o:["Assault","Negligence","Malpractice"],a:1,e:"Failure to provide basic care is negligence."},
+{s:"Mental Health",q:"Priority nursing goal for OCD client with tongue ulcerations:",o:["Re-establish healthy tissue","Discontinue brushing rituals","Organize group therapy"],a:1,e:"Address harmful behavior through alternative coping mechanisms."},
+{s:"Rehabilitation",q:"Patient statement requiring further investigation about disability:",o:["I had surgery last month so hope to be well soon","I can only move in wheelchair","My disability doesn't affect relationships"],a:0,e:"May indicate lack of understanding of chronic disability."},
+{s:"Nursing Ethics",q:"Not using screen while patient undressing violates patient's:",o:["Privacy","Consent","Confidentiality"],a:0,e:"Violates fundamental right to privacy."},
+{s:"Nursing Ethics",q:"Written consent of mentally ill patients taken from:",o:["Social worker","Parents or legal guardian","Doctor"],a:1,e:"Legal guardians make healthcare decisions for mentally ill patients."},
+{s:"Nursing Ethics",q:"Informed consent when performing procedures represents which principle?",o:["Fidelity respect","Justice and right","Patients Autonomy"],a:2,e:"Patient autonomy recognizes right to make informed decisions."},
+{s:"Pediatric Nursing",q:"Nurse suspects bleeding after tonsillectomy when child:",o:["Complains of thirst","Coughs persistently","Swallows frequently"],a:2,e:"Frequent swallowing indicates blood in mouth or throat."},
+{s:"Nutrition",q:"Micro-nutrients can BEST be found in:",o:["Carbohydrates","Proteins","Minerals"],a:2,e:"Minerals are important source of micronutrients."},
+{s:"Medical Nursing",q:"Assessment of patient with syphilis includes:",o:["Painless papule at genitalia","Painful rash at vulva","Painful oral thrush"],a:0,e:"Primary syphilis presents with painless chancre."},
+{s:"Nursing Practice",q:"Skills MOST needed when counselling on behavior change: I. Listening II. Responding III. Public speaking",o:["I and III","II and III","I and II"],a:2,e:"Listening and responding skills are essential."},
+{s:"Rehabilitation",q:"Nurse/Midwife providing information to family of disabled person plays role of:",o:["Educator","Facilitator","Advocate"],a:0,e:"Providing information promotes understanding and empowerment."},
+{s:"Medical Nursing",q:"Teaching for hyperparathyroidism will include:",o:["Avoidance of excessive calcium","Encouraging high sodium diet","Avoidance of excessive iron"],a:0,e:"Avoid excess calcium to prevent elevated blood calcium."},
+{s:"Surgical Nursing",q:"Nurse's priority for second-degree burns:",o:["Monitor BP and pulse hourly","Encourage passive movement","Order high protein diet"],a:0,e:"Critical to assess for hypovolemic shock."},
+{s:"Nursing Ethics",q:"Which is TRUE concerning advocacy?",o:["Fear of retribution is barrier to advocacy","Advocacy refers only to legal activity","Nursing advocacy limited to clinical setting"],a:0,e:"Fear of retribution can prevent advocacy."},
+{s:"Mental Health",q:"Nursing care of conversion hysteria patient:",o:["Encourage her to do things for herself","Watch patient closely","Keep patient active in therapy"],a:0,e:"Empower patient to take control of own care."},
+{s:"Obstetric Nursing",q:"Vitamin K given to newborn for: I. Arrest bleeding II. Enhance clotting III. Prevent haemorrhagic diseases IV. Reduce prothrombin",o:["I, II, III","II, III and IV","I, II, III and IV"],a:0,e:"Vitamin K enhances clotting and prevents bleeding."},
+{s:"Management",q:"Success of immunization was due to:",o:["Controlling","Delegation","Decision making"],a:1,e:"Delegation allowed efficient coverage of more children."},
+{s:"Pediatric Nursing",q:"Oedipus complex has root in which stage?",o:["Latency","Phallic","Genital"],a:1,e:"Occurs during phallic stage of development."},
+{s:"Obstetric Nursing",q:"Organisms responsible for vaginal acidity maintenance:",o:["Escherichia coli","Doderlein's bacilli","Monilia albicans"],a:1,e:"Doderlein's bacilli produce lactic acid."},
+{s:"Nursing Practice",q:"Overall objective of counseling is to:",o:["Guide client to solve own problems","Probe to find cause","Ensure client understands problems"],a:0,e:"Help clients solve own problems."},
+{s:"Obstetric Nursing",q:"Ovum released into fallopian tube during:",o:["Ovulation","Fertilization","Menstruation"],a:0,e:"Ovulation releases mature egg into tube."},
+{s:"Community Health",q:"Importance of sex education for adolescents: I. Learn developmental changes II. Awareness of early sexual activity effects III. Makes promiscuous IV. Develop positive attitude",o:["I, II, III and IV","I, II and IV","I and II"],a:1,e:"Sex education promotes understanding without causing promiscuity."},
+{s:"Obstetric Nursing",q:"Part of ovary where blood vessels enter:",o:["Tunica albuginea","Cortex","Medulla"],a:2,e:"Medulla contains blood vessels, lymphatics, nerves."},
+{s:"Surgical Nursing",q:"Post-renal surgery patient most at risk of:",o:["Oliguria due to disease","Hypovolemic shock by bleeding","Infection due to wound"],a:1,e:"Risk of intraoperative bleeding and fluid loss."},
+{s:"Geriatric Nursing",q:"Alzheimer's disease features:",o:["Slight difficulty adapting to changes","Recall present but impaired past","Inattentive and unable to learn new information"],a:2,e:"Alzheimer's affects memory, thinking, behavior."},
+{s:"Pediatric Nursing",q:"Phenobarbitone preferred over diazepam for neonatal seizures because diazepam:",o:["Normalizes respiration","Increases respiration","Decreases respiration"],a:2,e:"Diazepam causes respiratory depression in neonates."},
+{s:"Mental Health",q:"Physiological changes with anxiety brought about by:",o:["Autonomic nervous system","Central nervous system","Thyroid gland"],a:0,e:"Autonomic nervous system regulates fight or flight response."},
+{s:"Medical Nursing",q:"Plan of care for osteomyelitis includes:",o:["Maintaining IV infusion site","Isolation of child","Performing wound irrigation"],a:0,e:"Prolonged IV antibiotics are essential."},
+{s:"Community Health",q:"Primary function of Community Health Officer:",o:["Scheduled visits to special clients","Frequent visits to every home","Regular visits on request"],a:1,e:"CHO provides primary healthcare through frequent home visits."},
+{s:"Surgical Nursing",q:"Primary objective of preoperative nasogastric tube:",o:["Prevent aspiration of stomach contents","Prevent accumulation of gas","Provide means of feeding post-op"],a:0,e:"Prevents aspiration pneumonia under anaesthesia."},
+{s:"Mental Health",q:"Primary reason for sharing feelings with client:",o:["Provide focal point for communication","Expression of feelings by others","Demonstrate appropriate expression acceptable"],a:1,e:"Provide opportunity for client to express feelings safely."},
+{s:"Community Health",q:"Primary responsibility of CHO is to:",o:["Refer all pregnant women","Conduct home visit","Treat client at compound"],a:1,e:"Home visits allow assessment and health education."},
+{s:"Community Health",q:"Principles of Public Health Nursing: I. Deciding for people II. Finding how people feel III. Identify health needs IV. Writing reports",o:["I, II and IV","II, III and IV","I, III and IV"],a:1,e:"Collaborative effort, not deciding for people."},
+{s:"Medical Nursing",q:"Adequate hydration for pulmonary embolism risk because:",o:["Promotes protein excretion","Decreases blood viscosity","Large urine output for renal function"],a:1,e:"Decreased viscosity reduces clot formation risk."},
+{s:"Community Health",q:"Setting objectives for visits necessary to: I. Allocate time II. Identify resources III. Reach targets IV. Tackle important problems",o:["I, II and III","I, III and IV","I, II, III and IV"],a:2,e:"Objectives help allocate time, resources, reach targets, address priorities."},
+{s:"Pediatric Nursing",q:"Immunization schedule considers: I. Age II. Doses and intervals III. Strategies IV. Route of administration",o:["I, II and III","I, III and IV","I, II and IV"],a:2,e:"Age, doses/intervals, route affect immune response."},
+{s:"Pediatric Nursing",q:"Immunization schedule considers: I. Recommended available II. Age of starting III. Order of vaccines",o:["I and II","II and III","I and III"],a:1,e:"Age and order affect efficacy."},
+{s:"Obstetric Nursing",q:"Expected finding in 50-year-old starting menopause:",o:["Advanced vaginal atrophic changes","Mania and severe mood swings","Irregular menses"],a:2,e:"Irregular menses are expected during menopause transition."},
+{s:"Pediatric Nursing",q:"Head circumference measurement estimates infant's:",o:["Maturation","Brain","Head"],a:1,e:"Head size indicates brain growth."},
+{s:"Community Health",q:"School Nurse role in sex education: I. Answer questions II. Non-judgmental III. Examine feelings IV. Meet with parents",o:["II, III and IV","I, II and IV","I, II and III"],a:1,e:"Answer questions, remain non-judgmental, involve parents."},
+{s:"Pediatric Nursing",q:"Most important determinant of children's survival and health:",o:["Low-birth weight","Malnutrition","Infections"],a:0,e:"Low birth weight associated with higher morbidity and mortality."},
+{s:"Medical Nursing",q:"Speech impairment from stroke is called:",o:["Autism","Mutism","Aphasia"],a:2,e:"Aphasia affects ability to speak, write, understand language."},
+{s:"Nursing Ethics",q:"Nurse refusing to disclose HIV status applied which principle?",o:["Autonomy","Fidelity","Veracity"],a:0,e:"Autonomy respects patient's privacy and decision-making."},
+{s:"Obstetric Nursing",q:"Structures affected in episiotomy EXCEPT:",o:["Posterior vaginal wall","Levator ani muscles","Fourchette"],a:2,e:"Fourchette not typically affected in episiotomy."},
+{s:"Obstetric Nursing",q:"Expressing breast milk technique involves placing finger and thumb on:",o:["Areola and press inward","Nipple, stimulate gently","Breast and squeeze firmly"],a:0,e:"Pressing inward on areola promotes milk flow."},
+{s:"Management",q:"Effective action in immunization program:",o:["Supervision of teams","Number of children immunized","Formation of teams"],a:1,e:"Effectiveness measured by children immunized."},
+{s:"Mental Health",q:"Theory of extraversion describes personality:",o:["Highly competitive and gregarious","Suspicious and quarrelsome","Highly sensitive and wants to be noticed"],a:0,e:"Extraverts are outgoing, sociable, assertive, energetic."},
+{s:"Obstetric Nursing",q:"Android pelvis characteristics: I. Heavier bones II. Heart shaped brim III. Well-rounded ischial spines IV. Poorly curved sacrum",o:["I, III and IV","I, II and IV","II, III and IV"],a:1,e:"Android pelvis heavier, heart-shaped brim, poorly curved sacrum."},
+{s:"Medical Nursing",q:"Electrical properties of heart EXCEPT:",o:["Automacity","Backflow","Conductivity"],a:1,e:"Backflow is physiological, not electrical property."},
+{s:"Pediatric Nursing",q:"Immunity derived in mother's uterus is:",o:["Active natural","Active artificial","Passive natural"],a:2,e:"Passive natural through maternal antibodies via placenta."},
+{s:"Community Health",q:"Ultimate aim of home visiting:",o:["Reach all family members","Make health service cost effective","Reduce attendance at facility"],a:0,e:"Reach all family members, especially vulnerable ones."},
+{s:"Nursing Practice",q:"Activity placing client information at risk:",o:["Using same password for all staff","Placing charts behind bed","Limiting information for involved staff"],a:0,e:"Shared passwords compromise patient privacy."},
+{s:"Obstetric Nursing",q:"Uterus is related anteriorly to:",o:["Fallopian tube and ovaries","Pouch of douglas and rectum","Utero-vesical pouch and bladder"],a:2,e:"Uterus related anteriorly to utero-vesical pouch and bladder."},
+{s:"Obstetric Nursing",q:"Uterus lies in true pelvis in anteverted and:",o:["Anteflexed","Antelateral","Anticlockwise"],a:0,e:"Anteverted and anteflexed position for optimal support."},
+{s:"Pediatric Nursing",q:"Vomitus in pyloric stenosis NOT bile stained because:",o:["Obstruction above bile duct opening","Sphincter connected to hypertrophied muscle","Obstruction of cardiac sphincter"],a:0,e:"Blockage occurs above bile duct opening."},
+{s:"Obstetric Nursing",q:"Yellow thick milk in first three days after delivery:",o:["Hind milk","Mature milk","Colostrum"],a:2,e:"Colostrum is rich in nutrients and immunoglobulins."},
+{s:"Community Health",q:"Key players in CHPS implementation: I. Community Health Committee II. Community Health Educator III. CHO IV. Community Health Volunteer",o:["II, III and IV","I, II and III","I, III and IV"],a:2,e:"Committee, CHO, and volunteers are key players."},
+{s:"Community Health",q:"Term describing relationship with non-material life or higher power:",o:["Religion","Faith","Spiritually"],a:2,e:"Spirituality refers to inner life and connection beyond material world."},
+{s:"Pediatric Nursing",q:"To avoid cross-infection in nursery EXCEPT:",o:["Using one set of toileting articles for babies","Isolation of infected babies","Daily observation of all babies"],a:0,e:"Shared articles transmit microorganisms."},
+{s:"Community Health",q:"To work effectively with community, nurse should: I. Appreciate efforts II. Have good interpersonal relationship III. Make qualifications known",o:["I and II","II and III","I and III"],a:0,e:"Appreciation and good relationships foster trust."},
+{s:"Obstetric Nursing",q:"To ensure successful breastfeeding during postnatal, midwife must:",o:["Teach feeding techniques at each visit","Examine breast of pregnant woman","Request lab investigation for viral infections"],a:0,e:"Education on techniques prepares for successful breastfeeding."},
+{s:"Environmental Health",q:"To prevent food-related diseases, kitchen needs: I. Adequate fuel II. Hand washing facilities III. Health inspectors IV. Healthy staff",o:["II, III and IV","I, II and IV","II and IV"],a:2,e:"Hand washing and healthy staff prevent infection."},
+{s:"Obstetric Nursing",q:"To prevent infections during labour: I. Clean beds thoroughly II. Encourage hand washing III. VE anytime client wishes",o:["II and III","I and III","I and II"],a:2,e:"Clean beds and hand washing prevent infection transmission."},
+{s:"Pediatric Nursing",q:"To prevent loss of joint function in rheumatoid arthritis, avoid:",o:["Frequent isometric exercise","Walking to school","Watching TV for long periods"],a:2,e:"Prolonged sitting exacerbates joint stiffness."},
+{s:"Obstetric Nursing",q:"True incontinence postnatal usually due to:",o:["Acute renal disorder","Pyelonephritis","Vesicovaginal fistula"],a:2,e:"Complication of prolonged obstructed labour."},
+{s:"Pediatric Nursing",q:"Key measures for care of twins: I. Warmth II. Attend CWC III. Multivitamin IV. Train on breastfeeding",o:["II, III and IV","I, II and IV","I, II and III"],a:1,e:"Warmth, CWC attendance, breastfeeding training are essential."},
+{s:"Pediatric Nursing",q:"Measures to control infection in immunocompromised child:",o:["Prophylactic antibiotics","Chemotherapy","Use of side ward"],a:0,e:"Prophylactic antibiotics prevent infections."},
+{s:"Nursing Practice",q:"TRUE about interprofessional collaborative practice:",o:["Understanding other members' expertise necessary","Individual expertise doesn't limit teamwork","Roles don't change"],a:0,e:"Understanding others' roles facilitates collaboration."},
+{s:"Pediatric Nursing",q:"Vitamin A given to children as treatment for:",o:["Measles","Severe diarrhoea","Severe anaemia"],a:0,e:"Measles causes vitamin A deficiency."},
+{s:"Community Health",q:"Preventing mother-to-child HIV transmission: I. Antiretroviral for children II. Encourage breastfeeding III. Safer sex IV. Information on HIV",o:["II, III and IV","I, III and IV","I, II and III"],a:0,e:"Treatment pertains to children, not prevention of transmission."},
+{s:"Medical Nursing",q:"Weak, thready pulse is sign of:",o:["Fluid excess","Fluid imbalance","Fluid deficit"],a:2,e:"Indicates decreased blood volume."},
+{s:"Surgical Nursing",q:"Weights in knee traction may be removed if:",o:["Patient experiences severe pain","Passing urine becomes problem","When patient is eating"],a:1,e:"Weights can pressure bladder causing urination difficulty."},
+{s:"Obstetric Nursing",q:"Precautions to prevent puerperal sepsis: I. Change pad when soiled II. Clean front to back III. Warm sitz bath IV. Wash hands",o:["I, II, III and IV","I, II and III","II, III and IV"],a:0,e:"All precautions reduce infection risk."},
+{s:"Medical Nursing",q:"Urine culture and sensitivity test: I. Evaluate abnormalities II. Determine bacteria presence III. Identify antimicrobial therapy IV. Estimate specific gravity",o:["I, II and III","II and III","I, II, III and IV"],a:0,e:"Identifies infection, bacteria, appropriate treatment."},
+{s:"Pediatric Nursing",q:"Measuring MUAC at CWC to assess:",o:["Rate of growth","Socio economic status","Nutritional status"],a:2,e:"MUAC assesses nutritional status."},
+{s:"Oncology Nursing",q:"Factors influencing breast cancer treatment: I. Support and faith II. Knowledge III. Deformity IV. Effect on intimacy",o:["I, II, III and IV","I, II and IV","I, II and III"],a:0,e:"All factors impact treatment decisions."},
+{s:"Mental Health",q:"Most important cause of anorexia nervosa:",o:["Early weaning","Endocrine disorder","Adolescent adjustment difficulties"],a:2,e:"Adjustment difficulties, low self-esteem, perfectionism are key causes."},
+{s:"Obstetric Nursing",q:"Most common cause of low milk supply:",o:["Inadequate breast stimulation","Poor infant feeding behaviors","Low milk production"],a:0,e:"Frequent stimulation maintains milk supply."},
+{s:"Obstetric Nursing",q:"Preventive measure for neonatal tetanus:",o:["Immunize with tetanol toxoid during pregnancy","Immunize with anti-tetanus serum","Eat nourishing diet"],a:0,e:"Tetanus toxoid protects fetus through maternal antibodies."},
+{s:"Surgical Nursing",q:"Signs of internal bleeding post-surgery: I. Cold clammy skin II. Low BP III. Rapid pulse IV. Restlessness",o:["I, III and IV","I, II, III and IV","I, II and IV"],a:1,e:"All are signs of shock from internal bleeding."},
+{s:"Medical Nursing",q:"Excessive alcohol consumption leads to:",o:["Increased susceptibility to infection","Direct toxic effect on tissues","Poor diet leading to protein deficiency"],a:1,e:"Alcohol has direct toxic effect on liver, pancreas, brain, heart."},
+{s:"Obstetric Nursing",q:"Advice to nursing mother refusing to breastfeed to become slim:",o:["Stop breastfeeding, give formula","Get slimming medications","Breastfeeding improves slimming by consuming fat"],a:2,e:"Breastfeeding helps lose weight by using accumulated fat."},
+{s:"Pediatric Nursing",q:"Reaction to mother feeding 6-month-old potato chips and chicken:",o:["Congratulate for balanced diet","Educate on complementary feeding","Advice to chew chicken first"],a:1,e:"At 6 months, introduce pureed/mashed foods, not chips."},
+{s:"Pediatric Nursing",q:"Education on preventing ear infection in children:",o:["Blocking ears with cotton","Administration of antibiotic ear drop","Regular hospital visits for early detection"],a:2,e:"Regular visits identify conditions causing ear infections."},
+{s:"Pediatric Nursing",q:"Accident prevention for 3-month-old infant:",o:["Remove poisonous substances from low areas","Cover electric outlets","Keep cot rails up to highest position"],a:2,e:"Infants can turn and fall out of cot."},
+{s:"Medical Nursing",q:"Hypertonic solution drains fluid from cell by:",o:["Diffusion","Osmosis","Filtration"],a:1,e:"Osmosis moves fluid from lower to higher solute concentration."},
+{s:"Pediatric Nursing",q:"Nurse asking 'who feeds your child and how' is checking:",o:["Active feeding","Use of feeding bottles","Nutrition density"],a:0,e:"Assesses active feeding practices."},
+{s:"Pediatric Nursing",q:"When nurse immunizes child, she is:",o:["Protecting susceptible host","Interrupting pathway of transmission","Preventing spread of disease"],a:0,e:"Immunization protects susceptible child."},
+{s:"Medical Nursing",q:"Patient receiving anticoagulants, observe for:",o:["Headache","Epistaxis","Chest pain"],a:1,e:"Anticoagulants can cause bleeding like epistaxis."},
+{s:"Pediatric Nursing",q:"Immunity where body cells not stimulated to produce antibodies:",o:["Innate immunity","Passive immunity","Herd immunity"],a:1,e:"Passive immunity transfers preformed antibodies."},
+{s:"Nursing Ethics",q:"Nurse wilfully violating patient right is:",o:["Intentional torts","Strict viability","Negligent tort"],a:0,e:"Intentional torts involve wilful violation."},
+{s:"Medical Nursing",q:"Hyperthyroidism patient exhibits:",o:["Weight loss, constipation, restlessness","Nervousness, weight loss, increased appetite","Increased appetite, slow pulse, dry skin"],a:1,e:"Hyperthyroidism increases metabolic rate."},
+{s:"Pediatric Nursing",q:"Child with pertussis, observe for:",o:["Permanent sore throat","Inguinal hernia","Haemoptysis"],a:1,e:"Severe cough causes increased intra-abdominal pressure."},
+{s:"Geriatric Nursing",q:"When communicating with geriatric patients, nurse should:",o:["Address by first name initially","Sit in chair in full view","Avoid shaking hands"],a:1,e:"Equal level communication demonstrates respect."},
+{s:"Geriatric Nursing",q:"Basic activity of daily living:",o:["Taking medications","Bathing","Shopping for groceries"],a:1,e:"Bathing is one of six basic ADLs."},
+{s:"Nursing Practice",q:"NOT true about conflict in healthcare team:",o:["Nurses can prevent conflict by improving communication","Avoidance is effective and postpones conflict","Conflict resolution is opportunity for growth"],a:1,e:"Avoidance doesn't address underlying issues."},
+{s:"Medical Nursing",q:"Therapeutic environment after myocardial infarction:",o:["Short family visits","Television for short periods","Telephone communication"],a:0,e:"Short family visits provide emotional support without stress."},
+{s:"Nursing Practice",q:"Appropriate time for recording medication:",o:["Before next dose due","Within one hour","Immediately"],a:2,e:"Immediate documentation prevents errors."},
+{s:"Mental Health",q:"Managing aggressive patient: I. Conduct staff debriefing II. Discuss with witnesses III. Document observations IV. Warn patient",o:["II, III and IV","I, II and IV","I, II and III"],a:2,e:"Debriefing, discussion, documentation promote safe environment."},
+  {s:"Nursing Ethics",q:"Nurses may act as policy advocates in the health care system. Which is TRUE of Nurses' role in this regard?",o:["Advocacy offers the Nurse chance to have more control over patient's care and outcomes","Nurses should not confuse political advocacy with professional role","Nurses should remain in their comfort zone"],a:0,e:"Advocacy empowers nurses to be agents of change in care provided to patients, improving outcomes and quality of life."},
+{s:"Nursing Ethics",q:"By upholding professional code of ethics, practicing within scope and remaining competent, you are using which ethical principle?",o:["Veracity","Justice","Fidelity"],a:2,e:"Fidelity involves being faithful, loyal, and keeping promises to the patient and profession, ensuring patient safety and public trust."},
+{s:"Nursing Practice",q:"Nursing and Midwifery Council of Ghana is mandated to: I. Register and maintain register of practitioner II. Provide information for personnel health promotion III. Exercise disciplinary power IV. Records information for personnel health protection",o:["III and IV","I and III","I and II"],a:1,e:"The Council is responsible for ensuring registered practitioners meet required standards and disciplining those who don't."},
+{s:"Nursing Practice",q:"Nursing as defined by whom is the act of utilizing the environment of the patient to assist recovery?",o:["Betty Newman","Florence Nightingale","Calista Roy"],a:1,e:"Florence Nightingale, founder of modern nursing, stressed importance of improving healthcare settings in sanitation, hygiene, and nutrition."},
+{s:"Medical Nursing",q:"Nursing assessment of patient with musculoskeletal dysfunction is aimed at: I. Assisting patient to maintain general health II. Ensuring optimal nutrition III. Preventing problems related to immobility IV. Preventing use of crutches and assistive devices",o:["I and II","I, II and III","I, III and IV"],a:1,e:"Assessment aims at promoting health, ensuring nutrition, and preventing immobility-related complications."},
+{s:"Pediatric Nursing",q:"Nursing care for child admitted with tetanus following punctured wound should be primarily directed towards:",o:["Decreasing external stimuli","Encouraging high intake of fluid","Maintaining body alignment"],a:0,e:"Children with tetanus are hypersensitive to external stimuli; any movement, noise or touch can trigger muscle spasms leading to respiratory or cardiac arrest."},
+{s:"Pediatric Nursing",q:"Nursing care for infant after surgical repair of cleft lip should include:",o:["Spoon feed for first 2 days after surgery","Giving the baby nil per os (NPO)","Keeping the infant from crying"],a:2,e:"Crying can disrupt the surgical site and increase risk of bleeding, swelling, or disruption of repair."},
+{s:"Nursing Ethics",q:"Nursing ethics can be described in terms of the following EXCEPT:",o:["Right or wrong","Positive or negative","Good or bad"],a:1,e:"Nursing ethics is concerned with determining what is right or wrong, good or bad, permissible or impermissible behaviour."},
+{s:"Medical Nursing",q:"Nursing implications in diabetes self-care management include: I. Ensuring improved glycemic control II. Patient teaching to prevent complications III. Referring patient to dietitian IV. Referring patient to diabetic clinic",o:["III and IV","I and II","I and IV"],a:1,e:"Ensuring glycemic control and patient teaching are essential nursing implications critical for preventing long-term complications."},
+{s:"Nursing Practice",q:"Nursing theories help the professional Nurse/Midwife in: I. Planning effective intervention II. Making sound clinical judgments III. Understanding connections between data IV. Evaluating outcomes",o:["I, III and IV","I and II","I, II, III and IV"],a:2,e:"Nursing theories provide systematic way of thinking about patient care, allowing nurses to apply knowledge, make decisions, and implement interventions."},
+{s:"Mental Health",q:"Oculogyric crisis occasionally occurs during administration of:",o:["Diazepam (valium)","Chlorpromazine (largactil)","Benzhexol hydrochloride (artane)"],a:1,e:"Oculogyric crisis is neurological side effect characterized by uncontrolled upward eye deviation, known adverse reaction to chlorpromazine."},
+{s:"Nursing Ethics",q:"Doctor prescribed CT scan for unconscious client. Relatives insist on CT scan. What should Nurse do? I. Let Doctor explain further II. Let doctor call ambulance and transport III. Allow lab technician to explain procedures IV. Reassure relatives and continue nursing",o:["I, II and III","I, III and IV","I, II and IV"],a:1,e:"Upholds duty of care and ensures relatives have adequate information while continuing to provide care to unconscious client."},
+{s:"Obstetric Nursing",q:"On placental examination, blood vessels radiating beyond placental edge indicate:",o:["Battledore","Succenturiate","Circumvallate"],a:0,e:"Battledore placenta may increase risk of bleeding during delivery or cause foetal growth restriction."},
+{s:"Pediatric Nursing",q:"On health record card, a marasmus child can be identified by:",o:["Slowly increase in weight","Irregular weight below 5th percentile","Failure to gain weight"],a:2,e:"Key feature is failure to gain weight despite receiving adequate nutrition."},
+{s:"Community Health",q:"One major advantage of home visiting over health facility care is:",o:["Clients are readily available","The entire family is involved","The Nurse can reach home easily"],a:1,e:"Involving entire family provides comprehensive view of patient's health and social factors."},
+{s:"Medical Nursing",q:"One of most difficult aspects of nursing an epileptic patient is:",o:["Encouraging personal hygiene maintenance","Getting him to understand treatment regime","Forming good relationship with patient"],a:1,e:"Epilepsy requires complex ongoing treatment; patients may face challenges understanding or adhering to treatment regime."},
+{s:"Community Health",q:"One of the purposes of epidemiology is to:",o:["Ensure prompt notification of diseases","Train adequate staff to control diseases","Identify the causes of diseases"],a:2,e:"Main purpose is to investigate and identify factors contributing to occurrence and distribution of disease."},
+{s:"Environmental Health",q:"One of these pests destroys crops after harvest:",o:["Beetle","Weevil","Bed bug"],a:1,e:"Weevils destroy crops after harvest by laying eggs; larvae feed on inside of crop causing damage."},
+{s:"Obstetric Nursing",q:"Overstretching of anterior vaginal wall during labour can lead to:",o:["Vesico-vaginal fistula","Recto-vaginal fistula","Cystocele"],a:2,e:"Cystocele is a prolapsed bladder occurring when wall between bladder and vagina weakens."},
+{s:"Mental Health",q:"Patients suffering from mania often:",o:["Suspect people of whatever they are","Shun peoples' company","Interfere with other people's affairs"],a:2,e:"Mania can cause impulsive behavior, grandiose manner, and difficulty recognizing consequences on others."},
+{s:"Mental Health",q:"Patients displaying very bizarre behavior most likely have which personality disorder?",o:["Schizotypal","Narcissistic","Antisocial"],a:0,e:"Schizotypal personality disorder characterized by odd beliefs, magical thinking, unusual perceptual experiences, and eccentric behaviour."},
+{s:"Mental Health",q:"Patrick is very aggressive on ward and threatens nurse. The nurse should:",o:["Try to remain as calm and unruffled as possible","Shout loudly for assistance","Ignore patient and pretend to have noticed nothing"],a:0,e:"Remaining calm can help de-escalate situation and prevent further aggression."},
+{s:"Obstetric Nursing",q:"Perineal laceration through perineal muscles and muscle layer surrounding anal canal is described as what degree tear?",o:["2nd","3rd","4th"],a:0,e:"2nd-degree tear involves injury to perineal muscles but not anal sphincter."},
+{s:"Pediatric Nursing",q:"Permanent dentition begins at/around what age (in years)?",o:["6","4","8"],a:0,e:"At age 6, primary teeth begin to fall out and are replaced by permanent teeth."},
+{s:"Geriatric Nursing",q:"Persistent confusion in elderly patient admitted to health institution is most likely caused by:",o:["Continuous deterioration","Unfamiliar environment","Frustration and anger at family"],a:1,e:"Hospital or institutional delirium caused by unfamiliar environment is common cause of persistent confusion."},
+{s:"Occupational Health",q:"Personal protection of worker against occupational risk is to:",o:["Advise on work environment","Ensure collective bargaining","Provide protective devices"],a:2,e:"Minimises workers' exposure to hazards that may cause injury or illness."},
+{s:"Mental Health",q:"Nurse would expect client to initially react to diagnosis of cancer with:",o:["Denial","Acceptance","Anger"],a:0,e:"Denial is common initial reaction where patient may have difficulty accepting diagnosis."},
+{s:"Pediatric Nursing",q:"Which play would you expect a school-going child (6-12 years) to perform?",o:["Competitive sports","Sophisticated play","Solitary independent play"],a:0,e:"Competitive sports require teamwork, cooperation, and communication with peers."},
+{s:"Pediatric Nursing",q:"Play materials for children in Paediatric unit must be: I. Unbreakable II. Smaller and removable III. Washable IV. Heavy",o:["I and II","I and III","I, II and IV"],a:1,e:"Materials must be unbreakable to prevent injury and washable to ensure cleanliness and prevent infection."},
+{s:"Environmental Health",q:"Food preservation through: I. Fortification II. Smoking III. Refrigeration",o:["I and III","I and II","II and III"],a:2,e:"Smoking and refrigeration are preservation methods; fortification adds nutrients but isn't preservation."},
+{s:"Obstetric Nursing",q:"Post-natal examination conducted 7-10 days after delivery to ensure: I. Lactation established II. Post-natal exercises taught III. Organs returning to pre-pregnant state",o:["II and III","I and III","I and II"],a:1,e:"Primary focus is assessing mother's physical recovery and baby's health."},
+{s:"Obstetric Nursing",q:"Pregnancy-induced hypertension is characterized by following signs EXCEPT:",o:["Proteinuria","Ketonuria","Excessive weight gain"],a:1,e:"Ketonuria is not characteristic of pregnancy-induced hypertension; more commonly associated with diabetes or starvation."},
+{s:"Surgical Nursing",q:"Prolonged bed rest after surgery may cause deep venous thrombosis resulting in:",o:["Pulmonary embolism","Coronary occlusion","Dry gangrene of limb"],a:0,e:"If clot dislodges and travels to lungs, it can cause pulmonary embolism with life-threatening consequences."},
+{s:"Mental Health",q:"Prolonged hyperactive state of manic patient may result in:",o:["Destruction","Malnutrition","Exhaustion"],a:2,e:"Can lead to exhaustion due to excessive physical and mental demands on body."},
+{s:"Nutrition",q:"Prolonged insufficient intake of vitamin A rich foods results in:",o:["Conjunctivitis","Corneal ulceration","Xerophthalmia"],a:2,e:"Xerophthalmia results from prolonged vitamin A deficiency and can lead to blindness if untreated."},
+{s:"Mental Health",q:"Psychiatric mental health nursing secondary prevention involves: I. Conduct health education II. Engaging in community activity III. Providing emergency treatment IV. Screening and evaluate patient",o:["I and II","III and IV","I, II and III"],a:1,e:"Emergency treatment and prompt screening/evaluation are important components of secondary prevention."},
+{s:"Surgical Nursing",q:"Psychological preparation before surgery includes: I. Allowing patient to interact with theatre staff II. Answering all questions objectively III. Explaining operative procedures IV. Introducing to ward mates",o:["II, III, IV","I, II, IV","I, II, III"],a:2,e:"Purpose is to reduce anxiety, increase understanding, and promote cooperation."},
+{s:"Obstetric Nursing",q:"Puerperal women advised on early ambulation to: I. Promote good circulation II. Improve drainage of lochia III. Make abdomen flat",o:["I and II","I and III","II and III"],a:0,e:"Early ambulation improves circulation and promotes uterine contractions to improve lochia drainage."},
+{s:"Pediatric Nursing",q:"Pyloric stenosis: Where can pylorus muscle be located in the stomach?",o:["Beginning","End","Middle"],a:1,e:"Pylorus muscle is located at end of stomach and regulates release of partially digested food."},
+{s:"Mental Health",q:"Man claiming devil made him insult President. This phenomenon is described as thought of:",o:["Defamation","Insertion","Isolation"],a:1,e:"Thought insertion is belief that thoughts are being inserted into one's mind by external force or entity."},
+{s:"Nursing Practice",q:"Most appropriate task to delegate to Nurse Assistant is:",o:["Assessing degree of lower leg oedema","Making bed of ambulatory patient","Recording size and appearance of bed sore"],a:1,e:"Within their scope of practice, doesn't require advanced assessment skills, and can be performed safely."},
+{s:"Obstetric Nursing",q:"Rh incompatibility occurs when mother is:",o:["Rh negative and foetus rhesus negative","Rh negative and foetus is rhesus positive","Blood group O and foetus is blood group A"],a:1,e:"Rh incompatibility occurs when Rh negative mother carries Rh positive foetus, leading to haemolytic disease of newborn."},
+{s:"Obstetric Nursing",q:"Risk factors for ectopic pregnancy: I. Previous surgery on uterine tubes II. Treatment with cervical cerclage III. Previous infection including chlamydia, gonorrhea and PID",o:["II and III","I and III","I and II"],a:1,e:"Surgery and previous infections increase risk by causing damage or scarring to fallopian tubes."},
+{s:"Obstetric Nursing",q:"Risk factors for ectopic pregnancy: I. Previous surgery on uterine tubes II. IUCD usage III. Certain STIs IV. Cigarette smoking",o:["I, II, III and IV","I, II and III","I, III and IV"],a:0,e:"All factors increase risk through scarring, blockage, inflammation, or damage to fallopian tubes."},
+{s:"Pediatric Nursing",q:"Samuel, aged 3 years, has autistic disorder. Reducing self-destructive behaviour is BEST accomplished by:",o:["Distracting him and rewarding with hug","Substituting pleasurable sensory or motor stimulation","Physically stopping harmful action by saying no"],a:1,e:"Providing alternative source of sensory or motor stimulation helps redirect self-destructive behavior effectively."},
+{s:"Surgical Nursing",q:"Selective investigations to rule out appendicitis EXCEPT:",o:["Urea and electrolyte","Pregnancy test","Full blood count"],a:1,e:"Pregnancy test would not be necessary to rule out appendicitis."},
+{s:"Pediatric Nursing",q:"Six year old Yaw has problems organizing tasks, red eyes, talks excessively and avoids sustained mental effort. He:",o:["Is hyperactive","Has autism","Abuses drugs"],a:0,e:"Symptoms are typical signs of hyperactivity, a core symptom of ADHD."},
+{s:"Nursing Practice",q:"Socio economic data are important to patient's history because:",o:["Patient's background and values affect adaptation to care","Patients experiencing hardships are more likely to show distress","They establish a baseline"],a:0,e:"Socioeconomic data provides crucial information about background, living conditions, and financial situation impacting health."},
+{s:"Mental Health",q:"Aggressive incidents may be prevented by Nurses who have knowledge of patients because Nurse would:",o:["Have something in common to talk about","Know patient's weaknesses and how to use them","Be able to anticipate situations that may trigger violence"],a:2,e:"Knowledge allows anticipating situations that may trigger violent behaviour and taking appropriate preventive measures."},
+{s:"Pediatric Nursing",q:"Some babies develop slight jaundice from third day after birth. This is called:",o:["Jaundice in infant","Neonatal hepatitis","Physiological jaundice"],a:2,e:"Physiological jaundice is caused by normal breakdown of red blood cells and is common and benign."},
+{s:"Obstetric Nursing",q:"Disadvantage of combined oral contraceptive pill is:",o:["Depression","Acne on face","Decreased libido"],a:2,e:"Due to suppression of natural hormones and changes in hormone levels."},
+{s:"Obstetric Nursing",q:"Stress incontinence during pregnancy occurs when pregnant woman:",o:["Walks","Coughs","Jumps"],a:1,e:"Coughing causes sudden increase in intra-abdominal pressure, leading to involuntary urine leakage."},
+{s:"Nursing Practice",q:"As Nurse/Midwife on ward, your role in assisting student to learn skills is:",o:["Teacher","Manager","Researcher"],a:0,e:"Role is to act as teacher, guiding and instructing student in application of skills."},
+{s:"Obstetric Nursing",q:"Successful fertilization of eggs normally occurs in the:",o:["Isthmus","Ampulla","Infundibulum"],a:1,e:"Ampulla is usual site of fertilisation as it's widest and longest part of fallopian tube."},
+{s:"Pediatric Nursing",q:"Talking to a baby is important because it provides building blocks for future development:",o:["Language","Cognitive","Social"],a:0,e:"Exposure to sounds, rhythms, and structures of language lays foundation for language skills."},
+{s:"Oncology Nursing",q:"Teaching points to minimize hair loss in breast cancer chemotherapy: I. Avoiding electric hair dryers II. Shampoo hair daily III. Use eyebrow pencil IV. Use wide-toothed comb",o:["I, II and III","I, III and IV","I, II, III and IV"],a:1,e:"Hair dryers and shampooing frequently worsen damage; wide-toothed comb is gentler on hair and scalp."},
+  {s:"Medical Nursing",q:"A 54-year-old man with type 2 diabetes reports excessive thirst and frequent urination. His fasting blood glucose is 280 mg/dL. Which nursing intervention is the priority?",o:["Encourage fluid restriction","Administer prescribed insulin","Provide high-carbohydrate snack"],a:1,e:"Hyperglycemia requires insulin administration as priority intervention to prevent diabetic ketoacidosis."},
+{s:"Medical Nursing",q:"A 62-year-old client with hypertension presents with headache and blurred vision. BP is 190/110 mmHg. What is the nurse's first action?",o:["Administer PRN antihypertensive drug","Place client in supine position","Restrict oral fluids"],a:0,e:"Hypertensive crisis requires immediate medication to prevent stroke or organ damage."},
+{s:"Medical Nursing",q:"A 68-year-old with CHF reports difficulty breathing when lying flat and swollen ankles. Which finding should the nurse report immediately?",o:["Bilateral crackles in lungs","Weight gain of 1 kg in 2 days","Pitting edema in ankles"],a:0,e:"Bilateral crackles indicate pulmonary edema, a life-threatening complication requiring immediate intervention."},
+{s:"Medical Nursing",q:"A client with COPD is receiving 2L oxygen via nasal cannula. The nurse notes increasing drowsiness and respiratory rate of 8 breaths/min. What is the immediate action?",o:["Increase oxygen to 6L/min","Administer prescribed bronchodilator","Notify the provider immediately"],a:2,e:"Low respiratory rate with drowsiness suggests CO2 retention and potential respiratory failure requiring immediate medical intervention."},
+{s:"Medical Nursing",q:"A 55-year-old male arrives with chest pain radiating to left arm, diaphoresis, and nausea. What is the nurse's first intervention?",o:["Obtain an ECG","Administer sublingual nitroglycerin","Place the client on oxygen"],a:2,e:"Oxygen administration is priority to prevent myocardial tissue damage in suspected MI."},
+{s:"Medical Nursing",q:"A 70-year-old client presents with slurred speech and right-sided weakness. Which is the priority nursing action?",o:["Check blood pressure","Assess swallowing ability","Administer aspirin"],a:1,e:"Assessing swallowing prevents aspiration in stroke patients before any oral medication or nutrition."},
+{s:"Medical Nursing",q:"A client with iron-deficiency anemia reports fatigue and shortness of breath. Lab shows Hb 8.5 g/dL. Which dietary teaching is most appropriate?",o:["Increase intake of milk and cheese","Eat more red meat and leafy green vegetables","Avoid vitamin C-rich foods"],a:1,e:"Red meat and leafy greens are rich in iron; vitamin C enhances iron absorption."},
+{s:"Medical Nursing",q:"A client with CKD has serum potassium of 6.8 mEq/L. Which intervention is the priority?",o:["Monitor urine output","Place the client on cardiac monitor","Encourage increased oral fluids"],a:1,e:"Hyperkalemia can cause life-threatening cardiac arrhythmias; cardiac monitoring is essential."},
+{s:"Medical Nursing",q:"A 45-year-old client with pneumonia has fever, chills, and productive cough with green sputum. Which intervention should the nurse implement first?",o:["Obtain sputum culture","Administer prescribed antibiotic","Provide fluid intake of 3L/day"],a:0,e:"Sputum culture must be obtained before antibiotics to identify causative organism."},
+{s:"Medical Nursing",q:"A client with cirrhosis presents with ascites and confusion. Labs show elevated ammonia. Which intervention should the nurse anticipate?",o:["Administer lactulose","Provide high-protein diet","Encourage salt intake"],a:0,e:"Lactulose reduces ammonia levels by promoting its excretion through the bowel."},
+{s:"Medical Nursing",q:"A client reports epigastric pain relieved by eating but worsens at night. Which complication should the nurse monitor for?",o:["Constipation","Perforation","GERD"],a:1,e:"Peptic ulcer can perforate, causing peritonitis - a surgical emergency."},
+{s:"Medical Nursing",q:"A client with hyperthyroidism presents with restlessness, sweating, and tachycardia. Which finding requires immediate attention?",o:["Weight loss","Temperature 104°F (40°C)","Increased appetite"],a:1,e:"Temperature 104°F indicates thyroid storm, a life-threatening complication requiring emergency treatment."},
+{s:"Medical Nursing",q:"A client reports fatigue, cold intolerance, and weight gain. Lab shows low T3 and T4. Which nursing intervention is appropriate?",o:["Monitor heart rate for tachycardia","Provide frequent high-calorie meals","Keep client in warm environment"],a:2,e:"Hypothyroidism causes cold intolerance; maintaining warmth promotes comfort."},
+{s:"Medical Nursing",q:"A client with TB reports night sweats and persistent cough. Which infection control measure is necessary?",o:["Use standard precautions only","Place client in negative pressure room","Wear sterile gloves when giving medication"],a:1,e:"TB requires airborne precautions with negative pressure isolation to prevent transmission."},
+{s:"Surgical Nursing",q:"A post-op patient complains of calf pain and swelling. What is the priority nursing intervention?",o:["Encourage ambulation","Apply compression stockings","Elevate the affected leg"],a:2,e:"Elevation reduces venous stasis and edema; do not massage as this can dislodge potential clot."},
+{s:"Medical Nursing",q:"A 40-year-old client reports morning stiffness and joint swelling. Which nursing intervention is most helpful?",o:["Encourage prolonged bed rest","Apply warm compresses to joints","Restrict all physical activity"],a:1,e:"Warm compresses reduce stiffness and pain in inflammatory joint conditions."},
+{s:"Medical Nursing",q:"A client with epilepsy has tonic-clonic seizure during shift. What is the nurse's priority action?",o:["Restrain the patient","Insert an oral airway","Protect the client from injury"],a:2,e:"Priority is protecting from injury; never restrain or insert anything in mouth during active seizure."},
+{s:"Medical Nursing",q:"A client with renal failure presents with peaked T waves on ECG. Which drug should the nurse anticipate?",o:["Calcium gluconate","Potassium chloride","Digoxin"],a:0,e:"Peaked T waves indicate hyperkalemia; calcium gluconate stabilizes cardiac membrane."},
+{s:"Medical Nursing",q:"A client with sepsis develops BP 80/50 mmHg, HR 130 bpm, and cold clammy skin. What is the priority nursing action?",o:["Administer IV fluids","Check blood glucose","Elevate the client's head"],a:0,e:"Septic shock requires aggressive fluid resuscitation to maintain perfusion."},
+{s:"Medical Nursing",q:"A client with Parkinson's has tremors, rigidity, and difficulty walking. Which nursing intervention is appropriate?",o:["Encourage large infrequent meals","Provide mobility aids like a walker","Restrict protein intake completely"],a:1,e:"Mobility aids promote safety and independence in Parkinson's patients."},
+{s:"Surgical Nursing",q:"A 48-year-old client scheduled for laparoscopic cholecystectomy asks why coughing and deep breathing exercises are necessary. What is the nurse's best response?",o:["It helps strengthen your abdominal muscles for healing","It prevents respiratory complications such as pneumonia","It increases bowel activity after surgery"],a:1,e:"Deep breathing prevents atelectasis and pneumonia, common post-operative complications."},
+{s:"Surgical Nursing",q:"A client scheduled for thyroidectomy states she had breakfast by mistake 2 hours ago. What should the nurse do first?",o:["Notify the surgeon immediately","Instruct the client to drink water only","Proceed with pre-op checklists"],a:0,e:"Food intake before surgery increases aspiration risk; surgeon must be notified to reschedule."},
+{s:"Surgical Nursing",q:"A nurse caring for client under general anesthesia notices tachycardia, muscle rigidity, and rising temperature. What complication is suspected?",o:["Sepsis","Malignant hyperthermia","Hypovolemic shock"],a:1,e:"Malignant hyperthermia is life-threatening genetic reaction to anesthesia requiring immediate treatment."},
+{s:"Surgical Nursing",q:"A 70-year-old client returns from abdominal surgery. The nurse notes absent bowel sounds and mild abdominal distension. What is the best action?",o:["Call the surgeon immediately","Insert a nasogastric tube","Continue to monitor and encourage ambulation"],a:2,e:"Absent bowel sounds are expected immediately post-op; early ambulation promotes return of bowel function."},
+{s:"Surgical Nursing",q:"Four hours post-hysterectomy, a client has rapid pulse, low BP, restlessness, and soaked dressings. What should the nurse do first?",o:["Reassure the client","Increase IV fluid rate as ordered","Notify the surgeon immediately"],a:2,e:"Signs of hemorrhagic shock require immediate surgical intervention."},
+{s:"Surgical Nursing",q:"On 6th postoperative day, a client's abdominal incision opens and intestines protrude. What is the nurse's priority?",o:["Apply sterile moist dressings","Push the intestines back","Notify the family"],a:0,e:"Wound dehiscence with evisceration requires covering with sterile moist dressing to prevent infection and tissue damage."},
+{s:"Surgical Nursing",q:"A client 12 hours post-thoracotomy reports pain 9/10 despite receiving prescribed opioids. What is the nurse's best next step?",o:["Teach relaxation techniques","Reassess pain location and characteristics","Request an order for NSAIDs"],a:1,e:"Sudden severe pain despite medication may indicate complication requiring thorough reassessment."},
+{s:"Surgical Nursing",q:"A client 3 days post-appendectomy develops redness, warmth, and purulent drainage at incision. Which action is most appropriate?",o:["Apply warm compresses","Culture the drainage and notify the provider","Increase ambulation"],a:1,e:"Signs of surgical site infection require culture and antibiotic treatment."},
+{s:"Surgical Nursing",q:"A client after abdominal surgery reports shortness of breath, chest pain, and has low SpO₂. What should the nurse suspect?",o:["Pneumonia","Atelectasis","Pulmonary embolism"],a:2,e:"Classic triad of dyspnea, chest pain, and hypoxia suggests pulmonary embolism, a surgical emergency."},
+{s:"Nursing Ethics",q:"The nurse finds a client anxious stating she doesn't understand risks of surgery. What should the nurse do?",o:["Ask the family to explain again","Explain the risks herself","Notify the surgeon to provide clarification"],a:2,e:"Informed consent is surgeon's responsibility; patient must understand before signing consent."},
+{s:"Surgical Nursing",q:"A client 8 hours after surgery has not voided and reports suprapubic discomfort. What is the nurse's priority?",o:["Notify the provider","Encourage ambulation and increase fluids","Insert a Foley catheter without order"],a:1,e:"Non-invasive measures should be tried first; ambulation and fluids often stimulate voiding."},
+{s:"Surgical Nursing",q:"A Jackson-Pratt drain is half full of bright red drainage 24 hours after mastectomy. What is the appropriate action?",o:["Record as normal finding","Milk the drain to improve flow","Notify the surgeon immediately"],a:0,e:"Serosanguinous drainage is expected in first 24-48 hours post-mastectomy."},
+{s:"Surgical Nursing",q:"The nurse is caring for postoperative hip replacement client. Which intervention is most effective in preventing DVT?",o:["Encourage bed rest","Apply warm compresses","Use sequential compression devices"],a:2,e:"Sequential compression devices prevent venous stasis and reduce DVT risk."},
+{s:"Surgical Nursing",q:"A post-op client's BP drops to 80/40, pulse rises to 140, skin is cold and clammy. Which type of shock is most likely?",o:["Septic shock","Hypovolemic shock","Cardiogenic shock"],a:1,e:"Post-operative hemorrhage causes hypovolemic shock with classic signs of hypotension and tachycardia."},
+{s:"Surgical Nursing",q:"A client 2 days after GI surgery has NG suctioning with electrolyte imbalance. Which lab finding would the nurse anticipate?",o:["Hyperkalemia","Hypokalemia","Hypercalcemia"],a:1,e:"NG suctioning removes gastric contents rich in potassium, causing hypokalemia."},
+{s:"Surgical Nursing",q:"A client with chest tube after lobectomy has continuous bubbling in water seal chamber. What should the nurse do?",o:["Document as normal finding","Check for air leak in the system","Increase suction"],a:1,e:"Continuous bubbling indicates air leak in system or from patient's pleural space requiring assessment."},
+{s:"Surgical Nursing",q:"A client post-bowel surgery is NPO with NG tube. When is parenteral nutrition indicated?",o:["After 24 hours of NPO","After 48 hours with no bowel sounds","When client cannot tolerate oral intake for prolonged time"],a:2,e:"Parenteral nutrition is indicated when GI tract cannot be used for extended period (usually >5-7 days)."},
+{s:"Surgical Nursing",q:"A 75-year-old client becomes confused and restless evening after hip surgery. What is the nurse's first action?",o:["Restrain the client","Check oxygen saturation and vital signs","Give prescribed sedatives"],a:1,e:"Postoperative confusion may indicate hypoxia, hypotension, or other complications requiring assessment first."},
+{s:"Surgical Nursing",q:"A client in lithotomy position during surgery is at risk for which complication?",o:["Compartment syndrome in legs","Hypothermia","Respiratory depression"],a:0,e:"Lithotomy position with prolonged compression can cause nerve damage and compartment syndrome."},
+{s:"Surgical Nursing",q:"A client discharged after hernia repair asks when he can resume lifting heavy objects. What should the nurse advise?",o:["In 1 week","After 2 weeks","After 4-6 weeks"],a:2,e:"Heavy lifting is restricted 4-6 weeks post-hernia repair to allow proper healing and prevent recurrence."},
+{s:"Community Health",q:"A community health nurse conducting windshield survey in rural area notices lack of clean water sources and increase in diarrheal disease. What is the nurse's priority intervention?",o:["Provide individual household health education","Advocate for community-wide safe water supply","Distribute oral rehydration salts to families"],a:1,e:"Addressing root cause through safe water supply has greater population-level impact than individual interventions."},
+{s:"Community Health",q:"During community needs assessment, nurse identifies high teenage pregnancy rates. Which strategy best demonstrates primary prevention?",o:["Organizing prenatal clinics","Providing parenting classes for teenage mothers","Conducting school-based sexual health education programs"],a:2,e:"Primary prevention prevents occurrence; education prevents teenage pregnancy before it happens."},
+{s:"Community Health",q:"A nurse is managing measles outbreak in village. Which intervention is most effective for secondary prevention?",o:["Conducting vaccination campaign","Identifying and isolating suspected cases","Educating families about measles transmission"],a:1,e:"Secondary prevention involves early detection and treatment; identifying and isolating cases limits spread."},
+{s:"Community Health",q:"A public health nurse is caring for patient diagnosed with pulmonary tuberculosis. Which is most appropriate community-based intervention?",o:["Provide DOTS (Directly Observed Therapy Short-course)","Conduct door-to-door TB screening","Organize TB awareness campaign"],a:0,e:"DOTS ensures treatment compliance and prevents drug resistance in TB management."},
+{s:"Community Health",q:"A nurse is working in community where infant mortality is high due to neonatal infections. Which intervention best addresses this issue?",o:["Encouraging exclusive breastfeeding for 6 months","Training mothers on home delivery practices","Distributing infant formula for safe feeding"],a:0,e:"Exclusive breastfeeding provides antibodies and reduces infection risk in newborns."},
+{s:"Obstetric Nursing",q:"During antenatal clinic, nurse notices many mothers lack knowledge about danger signs in pregnancy. Which teaching point is most important?",o:["Nausea and vomiting in early pregnancy","Swelling of feet and face in late pregnancy","Increased appetite in third trimester"],a:1,e:"Swelling of feet and face indicates preeclampsia, a life-threatening complication requiring immediate care."},
+{s:"Community Health",q:"A nurse collects data on malaria prevalence in community. Which measure best describes new cases of malaria in last 6 months?",o:["Mortality rate","Incidence rate","Prevalence rate"],a:1,e:"Incidence rate measures new cases occurring in a specific time period."},
+{s:"Community Health",q:"During surveillance, nurse identifies diarrhea cases increase every rainy season. This is an example of:",o:["Sporadic occurrence","Endemic pattern","Epidemic outbreak"],a:3,e:"Seasonal trend shows predictable pattern of disease occurrence related to specific seasons."},
+{s:"Occupational Health",q:"A factory worker presents with respiratory distress after long exposure to chemical fumes. What should be nurse's first action?",o:["Refer to a pulmonologist","Conduct workplace risk assessment","Educate workers on PPE use"],a:3,e:"Removing worker from exposure prevents further harm; assessment and treatment follow."},
+{s:"Community Health",q:"In community where waste disposal is poor, children frequently present with worm infestations. Which long-term intervention is most effective?",o:["Mass deworming campaigns","Household health talks","Establishment of improved sanitation systems"],a:2,e:"Improved sanitation addresses root cause and provides sustainable solution to prevent reinfestation."},
+{s:"Community Health",q:"Following a flood, nurse is assigned to temporary shelter. Which intervention is priority to prevent communicable disease outbreaks?",o:["Establishing safe drinking water supply","Providing counseling to affected families","Organizing recreational activities for children"],a:0,e:"Safe water prevents waterborne diseases which are most common after floods."},
+{s:"Community Health",q:"During cholera outbreak, which best describes nurse's tertiary prevention role?",o:["Ensuring clean water distribution","Identifying and isolating cases early","Providing rehabilitation for dehydrated patients"],a:2,e:"Tertiary prevention focuses on rehabilitation and preventing complications after disease occurs."},
+{s:"Community Health",q:"A nurse is teaching group about hypertension prevention. Which statement reflects primary prevention?",o:["We encourage you to attend blood pressure screening","Take your antihypertensive medications as prescribed","Engage in regular physical activity and healthy eating"],a:2,e:"Primary prevention prevents disease occurrence through healthy lifestyle behaviors."},
+{s:"Community Health",q:"In diabetes prevention program, which teaching method would best engage adults in community?",o:["Distributing flyers","Home visits","Interactive group discussions"],a:2,e:"Interactive discussions promote engagement, peer learning, and behavior change in adult education."},
+{s:"Community Health",q:"A school health nurse finds multiple cases of head lice in children. What is best immediate intervention?",o:["Notify parents and treat affected children","Suspend all affected children from school","Provide hats for children to wear"],a:0,e:"Early treatment and parent notification prevents spread while maintaining children's education."},
+{s:"Community Health",q:"During health screening, nurse identifies child with poor vision. What is most appropriate follow-up?",o:["Provide corrective lenses","Refer to an ophthalmologist","Encourage child to sit at front of class"],a:1,e:"Specialist evaluation determines cause and appropriate treatment for vision problems."},
+{s:"Community Health",q:"A public health nurse notices frequent maternal deaths due to hemorrhage. Which action best demonstrates advocacy?",o:["Training traditional birth attendants on safe delivery","Lobbying policymakers to ensure availability of emergency obstetric services","Conducting home visits to pregnant women"],a:1,e:"Policy-level advocacy creates systemic change ensuring emergency services for all mothers."},
+{s:"Community Health",q:"A nurse is advocating for inclusion of adolescent reproductive health in school curriculum. This reflects which public health principle?",o:["Prevention","Equity","Community participation"],a:3,e:"Policy development creates frameworks for sustainable health improvements at population level."},
+{s:"Community Health",q:"After implementing vaccination program, nurse evaluates its success. Which outcome best indicates program effectiveness?",o:["Increased health education attendance","Reduction in vaccine-preventable diseases","Improved maternal knowledge"],a:1,e:"Reduction in disease incidence is ultimate measure of vaccination program success."},
+{s:"Community Health",q:"A public health nurse is involved in operational research on malaria control. Which is her most important role?",o:["Designing new medications","Collecting and analyzing field data","Prescribing treatment"],a:1,e:"Nurses in operational research collect and analyze data to improve program implementation and outcomes."},
+  {s:"Mental Health",q:"A 28-year-old male with schizophrenia reports hearing voices commanding him to harm himself. What is the priority nursing intervention?",o:["Encourage him to listen to music to distract himself","Ask what the voices are saying","Ensure safe environment by removing potential hazards"],a:2,e:"Safety is priority when patient has command hallucinations; environment must be secured first."},
+{s:"Mental Health",q:"A 17-year-old girl with depression says, 'I don't think life is worth living anymore.' What should the nurse do first?",o:["Ask if she has a specific suicide plan","Notify the psychiatrist immediately","Encourage her to rest and talk later"],a:0,e:"Assessing for specific plan determines immediate suicide risk and guides intervention."},
+{s:"Mental Health",q:"A 35-year-old man with bipolar disorder is pacing, talking rapidly, and interrupting group sessions. Which nursing intervention is most appropriate?",o:["Place him in quiet environment with minimal stimulation","Encourage him to share thoughts with group","Offer coffee to help calm him"],a:0,e:"Manic patients need low-stimulation environment to prevent escalation; caffeine worsens symptoms."},
+{s:"Mental Health",q:"A war veteran suddenly becomes agitated during loud fire drill, shouting, 'They're attacking us!' What is the best initial response?",o:["Calm down, this is only a drill","Move him to quiet place and ensure safety","Call the doctor immediately"],a:1,e:"PTSD flashbacks require immediate removal from triggering stimulus and ensuring safety."},
+{s:"Mental Health",q:"A patient says, 'I feel hopeless; nothing will ever get better.' Which response demonstrates therapeutic communication?",o:["Don't worry, everything will be fine","Why do you feel that way","Tell me more about what you are feeling"],a:2,e:"Open-ended responses encourage expression and show empathy without dismissing feelings."},
+{s:"Mental Health",q:"A 45-year-old man is admitted with tremors, sweating, and agitation 12 hours after his last drink. Which medication should the nurse anticipate?",o:["Haloperidol","Lorazepam","Fluoxetine"],a:1,e:"Benzodiazepines like lorazepam are first-line treatment for alcohol withdrawal syndrome."},
+{s:"Mental Health",q:"A patient with OCD spends 2 hours repeatedly washing hands. What is the best initial nursing approach?",o:["Stop the ritual immediately","Allow extra time for rituals and gradually limit them","Encourage her to ignore the compulsions"],a:1,e:"Gradual reduction of rituals while providing support is most effective approach for OCD."},
+{s:"Mental Health",q:"A patient tells nurse, 'You're the only one who cares. The others are useless.' This behavior is an example of:",o:["Projection","Splitting","Rationalization"],a:1,e:"Splitting is defense mechanism where person views others as all good or all bad."},
+{s:"Mental Health",q:"A patient scheduled for ECT asks, 'Will I feel pain during the procedure?' What is the best response?",o:["You may feel mild pain, but it will be tolerable","You will be under anesthesia and won't feel pain","The pain will last only a few minutes"],a:1,e:"ECT is performed under general anesthesia; patient experiences no pain during procedure."},
+{s:"Mental Health",q:"A patient experiencing panic attack is hyperventilating and trembling. What should the nurse do first?",o:["Ask the patient to describe his feelings","Guide him to take slow, deep breaths","Administer prescribed antidepressant"],a:1,e:"Slow deep breathing reduces hyperventilation and anxiety symptoms during panic attack."},
+{s:"Mental Health",q:"A patient on fluoxetine reports insomnia and agitation. Which instruction is most appropriate?",o:["Take the medication at bedtime","Take the medication in the morning","Stop the medication immediately"],a:1,e:"SSRIs can cause insomnia; morning dosing minimizes sleep disturbance."},
+{s:"Mental Health",q:"A patient on suicide watch hands nurse a razor, saying, 'I won't need this anymore.' What is the nurse's best response?",o:["Thank the patient for being responsible","Ask why the patient no longer needs it","Increase observation and notify the team"],a:2,e:"Giving away possessions can indicate finalized suicide plan; requires increased monitoring."},
+{s:"Mental Health",q:"An elderly patient is disoriented and experiencing visual hallucinations after surgery. The nurse suspects:",o:["Dementia","Schizophrenia","Delirium"],a:2,e:"Post-operative delirium is acute confusion with hallucinations common in elderly patients."},
+{s:"Mental Health",q:"A patient on lithium reports nausea, diarrhea, and tremors. What should the nurse do?",o:["Reassure patient these are normal side effects","Hold medication and notify provider","Encourage fluids and continue medication"],a:1,e:"These symptoms indicate lithium toxicity requiring immediate intervention and blood level check."},
+{s:"Mental Health",q:"A 19-year-old girl weighing 38 kg insists she is 'still fat.' What is the nurse's best response?",o:["You are underweight and need to eat more","Why do you think you are fat","Tell me more about your body image concerns"],a:2,e:"Exploring concerns non-judgmentally helps understand distorted body image in eating disorders."},
+{s:"Mental Health",q:"A violent patient requires restraints. What is the priority nursing action?",o:["Document behavior and apply restraints","Apply restraints and check every 2 hours","Use restraints after all less restrictive measures fail"],a:2,e:"Restraints are last resort after trying verbal de-escalation and other interventions."},
+{s:"Mental Health",q:"A patient on haloperidol develops muscle rigidity, fever, and confusion. What condition does nurse suspect?",o:["Serotonin syndrome","Neuroleptic malignant syndrome (NMS)","Tardive dyskinesia"],a:1,e:"NMS is life-threatening reaction to antipsychotics with classic triad of rigidity, fever, altered mental status."},
+{s:"Mental Health",q:"A woman who lost husband 2 weeks ago says, 'I hear his voice calling me at night.' Which response is most appropriate?",o:["Hearing voices means you're mentally ill","That must be very difficult for you. Can you tell me more","You should ignore the voices"],a:1,e:"Auditory experiences during early grief are normal; therapeutic response validates feelings."},
+{s:"Mental Health",q:"A patient with severe phobia of elevators needs to go for MRI. What is the best nursing intervention?",o:["Force the patient into elevator","Use gradual exposure therapy techniques","Arrange alternative transport such as stairs if feasible"],a:2,e:"Immediate accommodation of severe phobia while awaiting systematic desensitization therapy."},
+{s:"Mental Health",q:"An elderly patient with dementia becomes agitated when asked to remember the date. What is most appropriate nursing intervention?",o:["Repeatedly ask question until patient answers","Use reality orientation gently and provide calendar","Scold patient for forgetting"],a:1,e:"Gentle reality orientation with visual aids reduces agitation in dementia patients."},
+  {s:"Nursing Procedures",q:"A 56-year-old man with diabetes admitted for wound care after below-knee amputation. Nurse prepares for sterile dressing change. Which action indicates proper aseptic technique?",o:["Wearing clean gloves to remove old dressing and sterile gloves for new dressing application","Reusing sterile gloves if they don't touch any surface","Placing sterile supplies on bedside table without sterile field"],a:0,e:"Clean gloves for removal, sterile gloves for application maintains aseptic technique."},
+{s:"Nursing Procedures",q:"Nurse preparing to insert nasogastric tube in 40-year-old female with intestinal obstruction. Most important initial step is:",o:["Lubricate the tube before insertion","Explain the procedure to the patient","Measure length of tube from nose to stomach"],a:1,e:"Informed consent and explanation reduces anxiety and promotes cooperation."},
+{s:"Nursing Procedures",q:"A 70-year-old patient with dysphagia is prescribed enteral feeding. During administration, nurse notices coughing and desaturation. What is priority action?",o:["Increase feeding rate","Check tube placement","Give the patient water"],a:1,e:"Coughing suggests possible tube displacement into airway requiring immediate assessment."},
+{s:"Nursing Procedures",q:"Nurse performing urinary catheterization for 65-year-old woman with urinary retention. To prevent infection, nurse should:",o:["Inflate balloon before insertion","Maintain closed drainage system","Insert catheter without lubrication"],a:1,e:"Closed drainage system prevents introduction of pathogens and reduces UTI risk."},
+{s:"Nursing Procedures",q:"Patient receiving intravenous therapy for dehydration. Nurse notices swelling, coolness, and pain at insertion site. This finding indicates:",o:["Phlebitis","Infiltration","Air embolism"],a:1,e:"Infiltration occurs when IV fluid leaks into surrounding tissue causing swelling and coolness."},
+{s:"Nursing Procedures",q:"Nurse preparing patient for blood transfusion. Before starting, what is most critical step?",o:["Verify patient's identity and blood unit with another nurse","Assess patient's urine output","Explain procedure to patient"],a:0,e:"Two-nurse verification prevents fatal transfusion errors."},
+{s:"Nursing Procedures",q:"A 32-year-old patient post-thyroidectomy suddenly develops stridor and difficulty breathing. Nurse's first action is:",o:["Notify surgeon immediately","Assess for hypocalcemia","Prepare emergency tracheostomy set"],a:2,e:"Stridor indicates airway obstruction; emergency tracheostomy equipment must be ready."},
+{s:"Nursing Procedures",q:"Nurse performing suctioning for tracheostomized patient. To minimize hypoxia, nurse should:",o:["Limit suctioning to 15 seconds","Suction continuously while inserting catheter","Perform suctioning every 10 minutes"],a:0,e:"Limiting suctioning to 10-15 seconds prevents prolonged hypoxia."},
+{s:"Nursing Procedures",q:"Nurse prepares to administer intramuscular injection to adult. Most appropriate site is:",o:["Deltoid muscle for 5 mL injection","Vastus lateralis for 3 mL injection","Ventrogluteal site for 2-5 mL injection"],a:2,e:"Ventrogluteal is safest site for adult IM injections of 2-5 mL volume."},
+{s:"Nursing Procedures",q:"A 6-year-old child requires lumbar puncture. Nurse's most important role during procedure is:",o:["Restrain child forcefully","Position child in lateral recumbent with flexed knees","Administer sedatives independently"],a:1,e:"Lateral recumbent position with flexed knees opens intervertebral spaces for needle insertion."},
+{s:"Nursing Procedures",q:"Patient scheduled for central venous catheter insertion. Nurse prepares by positioning patient in:",o:["High Fowler's position","Supine with Trendelenburg","Prone with head turned"],a:1,e:"Trendelenburg position increases venous filling and reduces air embolism risk."},
+{s:"Nursing Procedures",q:"Nurse monitoring patient post-endoscopy. Which finding requires immediate intervention?",o:["Complaints of sore throat","Small amount of blood-tinged sputum","Severe abdominal pain and rigid abdomen"],a:2,e:"Severe abdominal pain and rigidity suggest perforation, a life-threatening complication."},
+{s:"Nursing Procedures",q:"During chest tube management, nurse observes continuous bubbling in water-seal chamber. This indicates:",o:["Normal drainage","Air leak in system","Blocked chest tube"],a:1,e:"Continuous bubbling indicates air leak requiring assessment and correction."},
+{s:"Nursing Procedures",q:"Patient with COPD is on oxygen therapy at 4 L/min via nasal cannula. Nurse should anticipate:",o:["Hypoxemia due to low flow","Oxygen toxicity","Risk of CO₂ retention"],a:2,e:"High oxygen flow in COPD can suppress respiratory drive leading to CO₂ retention."},
+{s:"Nursing Procedures",q:"While performing CPR on adult, correct compression-to-ventilation ratio is:",o:["30:2 for one or two rescuers","15:2 for one rescuer","15:1 for two rescuers"],a:0,e:"Adult CPR uses 30:2 ratio regardless of number of rescuers."},
+{s:"Nursing Procedures",q:"Nurse teaching sterile wound dressing to students. Which statement indicates correct understanding?",o:["Sterile items may be touched by clean gloves","Sterile objects below waist level are considered contaminated","If sterile gloves touch patient's skin, they remain sterile"],a:1,e:"Below waist level is considered non-sterile zone in sterile field."},
+{s:"Nursing Procedures",q:"Patient undergoing paracentesis suddenly complains of dizziness and pallor. Nurse's immediate action is:",o:["Continue procedure quickly","Position patient in Trendelenburg","Stop procedure and monitor vital signs"],a:2,e:"Hypotension during paracentesis requires stopping procedure and assessing patient stability."},
+{s:"Nursing Procedures",q:"Nurse preparing to perform CPR on 3-month-old infant. Correct technique is:",o:["Use two fingers at sternum with 30:2 ratio","Use heel of one hand at sternum with 15:2 ratio","Perform abdominal thrusts and back blows"],a:0,e:"Infant CPR uses two-finger technique at sternum with 30:2 ratio."},
+{s:"Nursing Procedures",q:"During surgical scrub, nurse should:",o:["Keep hands above elbows after scrubbing","Dry hands starting from elbows downward","Reuse towel for both hands"],a:0,e:"Hands remain above elbows to prevent contamination from water running from non-sterile areas."},
+{s:"Nursing Procedures",q:"Patient on mechanical ventilation shows decreased oxygen saturation. Nurse's first action is:",o:["Call respiratory therapist","Suction the airway","Assess patient's airway and connections"],a:2,e:"First assess for easily correctable problems like disconnection or kinking before interventions."},
+  {s:"Nursing Ethics",q:"Nurse discovers colleague is charting medications that were not administered. What ethical principle is MOST at risk?",o:["Beneficence","Fidelity","Veracity"],a:2,e:"Veracity (truthfulness) is violated when falsifying documentation."},
+{s:"Nursing Ethics",q:"Terminally ill patient refuses further chemotherapy, but family insists treatment should continue. Nurse supports patient's decision. Which ethical principle is upheld?",o:["Autonomy","Non-maleficence","Fidelity"],a:0,e:"Autonomy respects patient's right to make own healthcare decisions."},
+{s:"Nursing Ethics",q:"During shift handoff, nurse discusses patient's diagnosis in hallway where visitors can overhear. Which ethical principle has been violated?",o:["Confidentiality","Justice","Autonomy"],a:0,e:"Discussing patient information publicly violates confidentiality."},
+{s:"Nursing Ethics",q:"Patient with chronic pain requests higher doses of pain medication. Nurse hesitates due to fear of addiction. Which ethical principle requires balancing?",o:["Justice and Fidelity","Beneficence and Non-maleficence","Autonomy and Confidentiality"],a:1,e:"Must balance doing good (pain relief) with avoiding harm (addiction risk)."},
+{s:"Nursing Ethics",q:"Nurse advocates for equal access to life-saving dialysis for all patients, regardless of socioeconomic status. This demonstrates:",o:["Fidelity","Justice","Autonomy"],a:1,e:"Justice requires fair and equitable distribution of resources."},
+{s:"Nursing Ethics",q:"Nurse promises pediatric patient she will return with toy after procedure but forgets. Which ethical principle is compromised?",o:["Beneficence","Fidelity","Justice"],a:1,e:"Fidelity involves keeping promises and commitments to patients."},
+{s:"Nursing Ethics",q:"Cancer patient asks about her prognosis. Nurse avoids truth to prevent distress. Which principle is violated?",o:["Veracity","Beneficence","Fidelity"],a:0,e:"Veracity requires truthfulness; withholding information violates this principle."},
+{s:"Nursing Ethics",q:"Nurse ensures Jehovah's Witness patient is not given blood transfusion, even in emergency, respecting:",o:["Justice","Fidelity","Autonomy"],a:2,e:"Respecting patient's religious beliefs honors their autonomy."},
+{s:"Nursing Ethics",q:"In disaster setting, nurse prioritizes care for patients most likely to survive. This is based on:",o:["Beneficence","Justice","Utilitarianism"],a:2,e:"Utilitarian ethics in triage aims for greatest good for greatest number."},
+{s:"Nursing Ethics",q:"Nurse questions physician's order for medication dose that seems too high. Nurse's action demonstrates:",o:["Non-maleficence","Justice","Autonomy"],a:0,e:"Non-maleficence (do no harm) requires questioning potentially harmful orders."},
+{s:"Nursing Ethics",q:"Psychiatric patient shares suicidal thoughts, and nurse reports it to physician. Which principle justifies this breach of confidentiality?",o:["Autonomy","Justice","Non-maleficence"],a:2,e:"Preventing harm (non-maleficence) justifies limited confidentiality breach for safety."},
+{s:"Nursing Ethics",q:"Patient refuses nasogastric tube despite being malnourished. Respecting this decision reflects:",o:["Justice","Autonomy","Beneficence"],a:1,e:"Patient has right to refuse treatment even if medically beneficial."},
+{s:"Nursing Ethics",q:"Nurse volunteers at free community clinic to provide preventive care. Which principle is demonstrated?",o:["Justice","Beneficence","Fidelity"],a:1,e:"Beneficence involves actions that promote good and help others."},
+{s:"Nursing Ethics",q:"Nurse hides her error when she administers wrong dose of insulin. This violates which principle?",o:["Justice","Fidelity","Veracity"],a:2,e:"Veracity requires truthfulness about errors for patient safety and improvement."},
+{s:"Nursing Ethics",q:"When allocating scarce ICU beds, hospital uses lottery system to ensure fairness. This upholds:",o:["Justice","Beneficence","Fidelity"],a:0,e:"Lottery system ensures fair distribution meeting justice principle."},
+{s:"Nursing Ethics",q:"Nurse reassures family she will advocate for palliative care as discussed. Which principle applies?",o:["Fidelity","Beneficence","Autonomy"],a:0,e:"Fidelity involves keeping commitments and promises to patients and families."},
+{s:"Nursing Ethics",q:"Nurse refuses to assist in procedure that violates her moral values but ensures patient still receives care from another provider. This is example of:",o:["Beneficence","Conscientious objection","Justice"],a:1,e:"Conscientious objection allows nurses to refuse participation while ensuring patient receives care."},
+{s:"Nursing Ethics",q:"Nurse ensures informed consent is obtained before surgery. This demonstrates respect for:",o:["Autonomy","Justice","Fidelity"],a:0,e:"Informed consent is fundamental to respecting patient autonomy."},
+{s:"Nursing Ethics",q:"Patient enrolled in research study without being fully informed. Which principle is violated?",o:["Justice","Veracity","Autonomy"],a:2,e:"Research participation requires informed consent respecting autonomy."},
+{s:"Nursing Ethics",q:"Nurse cares for two patients: one wealthy, one poor. She gives both same level of care. This best reflects:",o:["Beneficence","Fidelity","Justice"],a:2,e:"Equal care regardless of socioeconomic status demonstrates justice."}
+];
+
+const FORMSPREE='https://formspree.io/f/meengena';
+const ADMIN_PWD='rphn2024admin';
+const SKEYS={dc:'rphn_bank_dc_v1',phn:'rphn_bank_phn_v1',gp:'rphn_bank_gp_v1'};
+
+const PAPER_INFO={
+  dc:{label:'Disease Control & Regenerative Health',icon:'🦠',iconBg:'#e8f7ef'},
+  phn:{label:'Public Health Nursing & Family Health',icon:'🏥',iconBg:'#e3eafc'},
+  gp:{label:'General Paper (RPHN)',icon:'📋',iconBg:'#fff3d6'}
+};
+
+function loadBank(paper){
+  console.log('loadBank called for:', paper);
+  
+  // Try localStorage first
+  const stored=localStorage.getItem(SKEYS[paper]);
+  if(stored){
+    try{
+      const p=JSON.parse(stored);
+      if(p.length>0){
+        console.log('Loaded from localStorage:', p.length, 'questions');
+        return p;
+      }
+    }catch(e){
+      console.warn('Failed to parse localStorage for', paper, e);
+    }
+  }
+  
+  // Load from window banks
+  console.log('Loading from window banks...');
+  console.log('window.BANK_DC exists?', typeof window.BANK_DC !== 'undefined');
+  console.log('window.BANK_PHN exists?', typeof window.BANK_PHN !== 'undefined');
+  console.log('window.BANK_GP exists?', typeof window.BANK_GP !== 'undefined');
+  
+  const def=paper==='dc'?window.BANK_DC:paper==='phn'?window.BANK_PHN:window.BANK_GP;
+  
+  if(!def){
+    console.error('ERROR: Question bank not found for paper:', paper);
+    alert('ERROR: Question bank not loaded!\n\nPaper: ' + paper + '\n\nPlease ensure all files are uploaded:\n- index.html\n- questions_dc.js\n- questions_phn.js');
+    return [];
+  }
+  
+  console.log('Loaded bank:', def.length, 'questions');
+  
+  try{
+    localStorage.setItem(SKEYS[paper],JSON.stringify(def));
+    console.log('Saved to localStorage');
+  }catch(e){
+    console.warn('Could not save to localStorage:', e);
+  }
+  
+  return[...def];
+}
+function saveBank(paper,bank){localStorage.setItem(SKEYS[paper],JSON.stringify(bank));}
+
+function getDailySeed(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
+function seededRng(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};}
+function shuffle(arr,rng){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// State
+let selPaper='',selMode='',sName='',sId='',QUESTIONS=[],answers=[],cur=0,tLeft=3600,tmr=null,done=false,tabWarns=0;
+let adminPaper='dc',selCorrect=-1,adminTab='add';
+
+// Security
+document.addEventListener('contextmenu',e=>{if(!document.getElementById('admin-panel').classList.contains('on'))e.preventDefault();});
+document.addEventListener('keydown',e=>{if(e.key==='F12'||(e.ctrlKey&&['u','s','c','p','i'].includes(e.key.toLowerCase())))e.preventDefault();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!done&&document.getElementById('qs').classList.contains('on')){tabWarns++;const w=document.getElementById('tab-warn');w.textContent=`⚠ Tab switch #${tabWarns} detected and recorded.`;w.style.display='block';setTimeout(()=>{w.style.display='none';},4000);}});
+
+function showScreen(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');}
+
+// Home
+function updateHomeCounts(){
+  ['dc','phn','gp'].forEach(p=>{
+    const b=loadBank(p);
+    document.getElementById(`${p}-count`).textContent=`${b.length} questions in bank`;
+  });
+}
+
+function selectPaper(p,el){
+  selPaper=p;
+  document.querySelectorAll('.paper-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  updateContinue();
+}
+function selectMode(m,el){
+  selMode=m;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  updateContinue();
+}
+function updateContinue(){
+  const b=document.getElementById('btn-continue');
+  if(selPaper&&selMode){b.classList.add('ready');}else{b.classList.remove('ready');}
+}
+function goToLogin(){
+  if(!selPaper||!selMode)return;
+  const info=PAPER_INFO[selPaper];
+  const isExam=selMode==='exam';
+  document.getElementById('lcard-icon').textContent=info.icon;
+  document.getElementById('lcard-icon').style.background=info.iconBg;
+  document.getElementById('lcard-title').textContent=info.label;
+  document.getElementById('lcard-sub').textContent=`${isExam?'Exam Mode':'Daily Practice'} · ${isExam?'180':'20'} Questions · ${isExam?'120':'20'} Minutes`;
+  document.getElementById('meta-q').textContent=isExam?'180':'20';
+  document.getElementById('meta-t').textContent=isExam?'120':'20';
+  showScreen('login-scr');
+}
+
+function showAdminLogin(){showScreen('admin-login');document.getElementById('apwd').value='';document.getElementById('aerr').style.display='none';}
+function checkAdmin(){
+  if(document.getElementById('apwd').value===ADMIN_PWD){
+    showScreen('admin-panel');
+    setAdminPaper('dc');
+  } else {
+    document.getElementById('aerr').style.display='block';
+    document.getElementById('apwd').value='';
+  }
+}
+
+// Start exam
+function startExam(){
+  try{
+    const n=document.getElementById('sname').value.trim();
+    const id=document.getElementById('sid').value.trim();
+    if(!n){alert('Please enter your full name.');return;}
+    if(!id){alert('Please enter your Index Number / ID.');return;}
+    
+    sName=n;
+    sId=id;
+    
+    console.log('Loading question bank for:', selPaper);
+    const bank=loadBank(selPaper);
+    
+    if(!bank || bank.length === 0){
+      alert('Error: Question bank is empty. Please refresh the page and try again.');
+      console.error('Empty bank for paper:', selPaper);
+      return;
+    }
+    
+    console.log('Bank loaded, questions available:', bank.length);
+    
+    const isExam=selMode==='exam';
+    const count=isExam?180:20;
+    const rng=isExam?(()=>Math.random()):seededRng(getDailySeed());
+    
+    QUESTIONS=shuffle(bank,rng).slice(0,Math.min(count,bank.length));
+    
+    if(!QUESTIONS || QUESTIONS.length === 0){
+      alert('Error: Failed to select questions. Please refresh and try again.');
+      console.error('Failed to select questions from bank');
+      return;
+    }
+    
+    console.log('Questions selected:', QUESTIONS.length);
+    
+    answers=new Array(QUESTIONS.length).fill(null);
+    tLeft=(isExam?120:20)*60;
+    done=false;
+    tabWarns=0;
+    cur=0;
+    
+    document.getElementById('wm-txt').textContent=n+'\n'+id;
+    document.getElementById('wm').classList.add('on');
+    document.getElementById('hname').textContent=n;
+    
+    const info=PAPER_INFO[selPaper];
+    document.getElementById('qhdr-paper').textContent=info.label;
+    document.getElementById('qhdr-mode').textContent=isExam?'Exam Mode':'Daily Practice';
+    
+    showScreen('qs');
+    buildDots();
+    renderQ();
+    startTimer();
+    
+    console.log('Exam started successfully');
+    
+  }catch(e){
+    console.error('startExam error:', e);
+    console.error('Stack:', e.stack);
+    alert('Error starting exam: ' + e.message + '\n\nPlease refresh the page and try again.');
+  }
+}
+
+function buildDots(){const row=document.getElementById('drow');row.innerHTML='';QUESTIONS.forEach((_,i)=>{const d=document.createElement('button');d.className='dot'+(i===0?' cur':'');d.id=`d${i}`;d.onclick=()=>{cur=i;renderQ();};row.appendChild(d);});}
+function updateDots(){QUESTIONS.forEach((_,i)=>{const d=document.getElementById(`d${i}`);if(!d)return;d.className='dot'+(answers[i]!==null?' done':'')+(i===cur?' cur':'');});}
+function renderQ(){const q=QUESTIONS[cur];document.getElementById('qnum').textContent=`Question ${cur+1} of ${QUESTIONS.length}`;document.getElementById('qsec').textContent=q.s;document.getElementById('qtxt').textContent=q.q;const L=['A','B','C'];const list=document.getElementById('olist');list.innerHTML='';q.o.forEach((opt,i)=>{const li=document.createElement('li');const btn=document.createElement('button');btn.className='obtn'+(answers[cur]===i?' sel':'');btn.innerHTML=`<span class="ol">${L[i]}</span><span>${opt}</span>`;btn.onclick=()=>pick(i);li.appendChild(btn);list.appendChild(li);});document.getElementById('bprev').disabled=cur===0;document.getElementById('bnext').disabled=cur===QUESTIONS.length-1;document.getElementById('pbf').style.width=((cur+1)/QUESTIONS.length*100)+'%';updateDots();}
+function pick(idx){if(done)return;answers[cur]=idx;renderQ();}
+function nav(d){cur=Math.max(0,Math.min(QUESTIONS.length-1,cur+d));renderQ();}
+function confirmSub(){
+  try{
+    const skip=answers.filter(a=>a===null).length;
+    document.getElementById('cmsg').textContent=skip>0?`You have ${skip} unanswered question(s). Submit anyway?`:'All questions answered. Ready to submit?';
+    document.getElementById('cmod').classList.add('on');
+  }catch(e){
+    console.error('Confirm submit error:',e);
+    // Fallback: submit directly if modal fails
+    if(confirm('Submit your exam?')){
+      doSubmit();
+    }
+  }
+}
+function closeC(){
+  try{
+    document.getElementById('cmod').classList.remove('on');
+  }catch(e){
+    console.error('Close modal error:',e);
+  }
+}
+function doSubmit(){
+  try{
+    console.log('Submit started');
+    console.log('QUESTIONS length:', QUESTIONS.length);
+    console.log('Answers length:', answers.length);
+    
+    // Validate essential data
+    if(!QUESTIONS || QUESTIONS.length === 0){
+      throw new Error('No questions loaded');
+    }
+    
+    if(!answers || answers.length === 0){
+      throw new Error('No answers recorded');
+    }
+    
+    closeC();
+    
+    if(tmr){
+      clearInterval(tmr);
+    }
+    
+    done=true;
+    
+    console.log('Calling showResults...');
+    showResults();
+    console.log('showResults completed');
+    
+  }catch(e){
+    console.error('Submit error:', e);
+    console.error('Stack:', e.stack);
+    console.log('Debug info:', {
+      questionsLength: QUESTIONS?.length,
+      answersLength: answers?.length,
+      selPaper: selPaper,
+      selMode: selMode,
+      sName: sName,
+      sId: sId
+    });
+    alert('Error submitting exam: ' + e.message + '\n\nPlease take a screenshot of your answers and refresh the page.');
+  }
+}
+function startTimer(){tmr=setInterval(()=>{tLeft--;const m=Math.floor(tLeft/60),s=tLeft%60;const box=document.getElementById('tmr');box.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;box.className='tbox'+(tLeft<=120?' red':'');if(tLeft<=0){clearInterval(tmr);done=true;showResults();}},1000);}
+
+function showResults(){
+  try{
+    console.log('showResults called');
+    
+    // Validate data
+    if(!QUESTIONS || QUESTIONS.length === 0){
+      throw new Error('No questions available');
+    }
+    
+    if(!answers){
+      throw new Error('No answers recorded');
+    }
+    
+    let correct=0;
+    QUESTIONS.forEach((q,i)=>{
+      if(answers[i]===q.a)correct++;
+    });
+    
+    const wrong=answers.filter((a,i)=>a!==null&&a!==QUESTIONS[i].a).length;
+    const skip=answers.filter(a=>a===null).length;
+    const pass=correct/QUESTIONS.length>=0.51;
+    
+    console.log('Score calculated:', {correct, wrong, skip, pass});
+    
+    // Show results screen
+    showScreen('rs');
+    console.log('Switched to results screen');
+    
+    // Update UI elements with validation
+    const wmEl=document.getElementById('wm');
+    if(wmEl) wmEl.classList.remove('on');
+    
+    const vbadgeEl=document.getElementById('vbadge');
+    if(vbadgeEl){
+      vbadgeEl.textContent=pass?'PASSED ✓':'FAILED ✗';
+      vbadgeEl.className='vbadge '+(pass?'pass':'fail');
+    }
+    
+    const sdisEl=document.getElementById('sdis');
+    if(sdisEl) sdisEl.textContent=correct;
+    
+    const slblEl=document.getElementById('slbl');
+    if(slblEl) slblEl.textContent=`out of ${QUESTIONS.length}`;
+    
+    const srnEl=document.getElementById('srn');
+    if(srnEl) srnEl.textContent=sName+' · '+sId+(tabWarns>0?` · Tab switches: ${tabWarns}`:'');
+    
+    const sccEl=document.getElementById('sc-c');
+    if(sccEl) sccEl.textContent=correct;
+    
+    const scwEl=document.getElementById('sc-w');
+    if(scwEl) scwEl.textContent=wrong;
+    
+    const scsEl=document.getElementById('sc-s');
+    if(scsEl) scsEl.textContent=skip;
+    
+    console.log('UI updated, building review...');
+    buildReview();
+    
+    console.log('Sending results email...');
+    sendFS(correct,wrong,skip,pass);
+    
+    console.log('showResults completed successfully');
+    
+  }catch(e){
+    console.error('Show results error:',e);
+    console.error('Stack:', e.stack);
+    
+    // Calculate score even if display fails
+    const score=answers.filter((a,i)=>a===QUESTIONS[i]?.a).length;
+    alert(`Error displaying results.\n\nYour Score: ${score}/${QUESTIONS.length}\n\nPlease take a screenshot and contact your instructor.`);
+    
+    // Try to at least show the results screen
+    try{
+      showScreen('rs');
+    }catch(e2){
+      console.error('Could not show results screen:', e2);
+    }
+  }
+}
+
+function buildReview(){
+  try{
+    console.log('buildReview started');
+    
+    const L=['A','B','C'];
+    const wrap=document.getElementById('review-list');
+    
+    if(!wrap){
+      console.error('review-list element not found');
+      return;
+    }
+    
+    wrap.innerHTML='';
+    
+    if(!QUESTIONS || QUESTIONS.length === 0){
+      wrap.innerHTML='<div style="padding:2rem;text-align:center;color:var(--muted)">No questions to review</div>';
+      return;
+    }
+    
+    QUESTIONS.forEach((q,i)=>{
+      const given=answers[i];
+      const isC=given===q.a;
+      const isS=given===null;
+      const status=isS?'skipped':isC?'correct':'wrong';
+      const label=isS?'Skipped':isC?'✓ Correct':'✗ Wrong';
+      
+      const card=document.createElement('div');
+      card.className=`rq-card ${status}`;
+      card.innerHTML=`<div class="rq-meta"><span class="rq-num">Q${i+1}</span><span class="rq-sec">${q.s||'General'}</span><span class="rq-badge ${status}">${label}</span></div><div class="rq-q">${q.q}</div><div class="rq-opts">${q.o.map((opt,j)=>{let cls='';if(j===q.a)cls='correct-ans';else if(j===given&&!isC)cls='wrong-ans';const icon=j===q.a?'✓':(j===given&&!isC?'✗':'');return`<div class="rq-opt ${cls}"><span class="rl">${L[j]}</span><span>${opt}${icon?` <strong>${icon}</strong>`:''}</span></div>`;}).join('')}</div><div class="rq-expl"><strong>Explanation:</strong> ${q.e||'No explanation provided.'}</div>`;
+      
+      wrap.appendChild(card);
+    });
+    
+    console.log('buildReview completed');
+    
+  }catch(e){
+    console.error('buildReview error:', e);
+    console.error('Stack:', e.stack);
+    
+    const wrap=document.getElementById('review-list');
+    if(wrap){
+      wrap.innerHTML='<div style="padding:2rem;text-align:center;color:var(--red)">Error loading review. Your score has been calculated correctly.</div>';
+    }
+  }
+}
+
+async function sendFS(correct,wrong,skip,pass){
+  const st=document.getElementById('send-status');
+  
+  try{
+    const L=['A','B','C'];
+    const TIMER=(selMode==='exam'?120:20)*60;
+    const timeTaken=`${Math.floor((TIMER-tLeft)/60)}m ${(TIMER-tLeft)%60}s`;
+    const now=new Date();
+    const breakdown=QUESTIONS.map((q,i)=>`Q${i+1}[${q.s}]${answers[i]===q.a?'OK':'WRONG'} Given:${answers[i]!==null?L[answers[i]]:'Skipped'} Ans:${L[q.a]}`).join(' | ');
+    
+    const fd=new FormData();
+    fd.append('Student Name',sName);
+    fd.append('Index/ID',sId);
+    fd.append('Paper',PAPER_INFO[selPaper].label);
+    fd.append('Mode',selMode==='exam'?'Exam Mode':'Daily Practice');
+    fd.append('Score',`${correct}/${QUESTIONS.length}`);
+    fd.append('Verdict',pass?'PASSED':'FAILED');
+    fd.append('Correct',correct);
+    fd.append('Wrong',wrong);
+    fd.append('Skipped',skip);
+    fd.append('Tab Switches',tabWarns);
+    fd.append('Time Taken',timeTaken);
+    fd.append('Submitted At',now.toLocaleString('en-GB',{timeZone:'Africa/Accra'}));
+    fd.append('Breakdown',breakdown);
+    fd.append('_subject',`RPHN ${PAPER_INFO[selPaper].label} — ${sName} — ${pass?'PASSED':'FAILED'} (${correct}/${QUESTIONS.length})`);
+    
+    st.textContent='Sending results...';
+    st.className='send-status';
+    
+    const res=await fetch(FORMSPREE,{method:'POST',body:fd,headers:{Accept:'application/json'}});
+    
+    if(res.ok){
+      st.textContent='✓ Results sent to instructor.';
+      st.className='send-status ok';
+    }else{
+      st.textContent='⚠ Send failed — please screenshot results.';
+      st.className='send-status err';
+    }
+  }catch(e){
+    console.error('Email send error:',e);
+    st.textContent='⚠ No internet — please screenshot your results.';
+    st.className='send-status err';
+  }
+}
+
+// Admin
+function setAdminPaper(p){
+  adminPaper=p;
+  ['dc','phn','gp'].forEach(x=>{document.getElementById(`abtn-${x}`).classList.toggle('active',x===p);});
+  switchTab('add');updateCount();
+}
+function switchTab(tab){
+  adminTab=tab;
+  document.getElementById('tab-add').style.display=tab==='add'?'block':'none';
+  document.getElementById('tab-list').style.display=tab==='list'?'block':'none';
+  document.getElementById('tab-btn-add').classList.toggle('active',tab==='add');
+  document.getElementById('tab-btn-list').classList.toggle('active',tab==='list');
+  if(tab==='list')renderList();
+}
+function setCorrect(idx,btn){selCorrect=idx;document.querySelectorAll('.cs-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function addQuestion(){
+  const sec=document.getElementById('af-sec').value.trim();
+  const q=document.getElementById('af-q').value.trim();
+  const a=document.getElementById('af-a').value.trim();
+  const b=document.getElementById('af-b').value.trim();
+  const c=document.getElementById('af-c').value.trim();
+  const expl=document.getElementById('af-expl').value.trim();
+  if(!sec){alert('Please enter the section/topic.');return;}
+  if(!q){alert('Please enter the question.');return;}
+  if(!a||!b||!c){alert('Please fill all three options.');return;}
+  if(selCorrect<0){alert('Please select the correct answer.');return;}
+  const bank=loadBank(adminPaper);
+  bank.push({s:sec,q,o:[a,b,c],a:selCorrect,e:expl});
+  saveBank(adminPaper,bank);
+  document.getElementById('af-sec').value='';document.getElementById('af-q').value='';document.getElementById('af-a').value='';document.getElementById('af-b').value='';document.getElementById('af-c').value='';document.getElementById('af-expl').value='';
+  document.querySelectorAll('.cs-btn').forEach(b=>b.classList.remove('active'));selCorrect=-1;
+  const s=document.getElementById('add-success');s.style.display='block';setTimeout(()=>{s.style.display='none';},2500);
+  updateCount();updateHomeCounts();
+}
+function updateCount(){
+  const n=loadBank(adminPaper).length;
+  document.getElementById('bank-count-tab').textContent=n;
+  document.getElementById('bank-count-bar').textContent=`${n} question${n!==1?'s':''}`;
+}
+function renderList(){
+  const bank=loadBank(adminPaper);
+  const ss=(document.getElementById('filter-search').value||'').toLowerCase();
+  const filtered=bank.filter(q=>!ss||q.q.toLowerCase().includes(ss)||q.s.toLowerCase().includes(ss));
+  const L=['A','B','C'];const wrap=document.getElementById('qlist-wrap');updateCount();
+  if(!filtered.length){wrap.innerHTML='<div class="empty-state">No questions found.</div>';return;}
+  wrap.innerHTML='';
+  filtered.forEach(q=>{
+    const realIdx=bank.indexOf(q);
+    const card=document.createElement('div');card.className='ql-card';
+    card.innerHTML=`<div class="ql-num">${realIdx+1}</div><div class="ql-body"><div class="ql-sec">${q.s}</div><div class="ql-q">${q.q}</div><div class="ql-opts">${q.o.map((o,i)=>`<span class="ql-opt ${i===q.a?'correct':''}">${L[i]}: ${o}</span>`).join('')}</div></div><div><button class="ql-del" onclick="deleteQ(${realIdx})">Delete</button></div>`;
+    wrap.appendChild(card);
+  });
+}
+function deleteQ(idx){if(!confirm('Delete this question?'))return;const bank=loadBank(adminPaper);bank.splice(idx,1);saveBank(adminPaper,bank);renderList();updateCount();updateHomeCounts();}
+function exportQ(){const bank=loadBank(adminPaper);const blob=new Blob([JSON.stringify(bank,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`rphn_${adminPaper}_questions_${new Date().toISOString().slice(0,10)}.json`;a.click();}
+
+updateHomeCounts();
+</script>
+</body>
+</html>
